@@ -1,0 +1,36 @@
+{
+  "name": "annotated-year",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@fontsource-variable/fraunces": "^5.3.1",
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@netlify/database": "^2.0.4",
+    "@netlify/functions": "^7.0.0",
+    "@openrouter/sdk": "^1.5.207",
+    "openai": "^7.72.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@netlify/vite-plugin": "^3.2.0",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "netlify-cli": "^27.27.0",
+    "oxlint": "^1.94.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.0"
+  }
+}
