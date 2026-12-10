@@ -1,0 +1,48 @@
+// Credit guards. The free Netlify plan has 300 credits/month for everything; running out pauses the site.
+// So: a monthly AI budget kill-switch (samples stay readable), a daily frontier budget (then Haiku "pocket editions"),
+// and a per-reader limit on new editions. All of it is just SQL over the ai_calls receipts.
+import { sql } from "./db";
+import { MODELS } from "./ai";
+
+export const AI_MONTHLY_CREDITS = Number(process.env.AI_MONTHLY_CREDITS ?? 150);
+export const SONNET_EDITIONS_PER_DAY = Number(process.env.SONNET_EDITIONS_PER_DAY ?? 2);
+export const EDITIONS_PER_READER_PER_HOUR = Number(process.env.EDITIONS_PER_READER_PER_HOUR ?? 4);
+
+export async function monthSpend(): Promise<number> {
+  const [r] = await sql<{ c: string }>`SELECT COALESCE(sum(credits), 0)::text AS c FROM ai_calls WHERE created_at >= date_trunc('month', now())`;
+  return Number(r?.c ?? 0);
+}
+
+export async function sonnetEditionsToday(): Promise<number> {
+  const [r] = await sql<{ n: number }>`
+    SELECT count(*)::int AS n FROM ai_calls
+    WHERE desk = 'editor' AND model = ${MODELS.editor} AND credits > 0 AND created_at >= date_trunc('day', now())`;
+  return r?.n ?? 0;
+}
+
+export async function pickEditorModel(): Promise<string> {
+  return (await sonnetEditionsToday()) < SONNET_EDITIONS_PER_DAY ? MODELS.editor : MODELS.editorPocket;
+}
+
+export async function pressStatus() {
+  const [spent, sonnet] = await Promise.all([monthSpend(), sonnetEditionsToday()]);
+  const open = spent < AI_MONTHLY_CREDITS;
+  const editorModel = sonnet < SONNET_EDITIONS_PER_DAY ? MODELS.editor : MODELS.editorPocket;
+  return {
+    pressesOpen: open,
+    editorModel,
+    sonnetLeftToday: Math.max(0, SONNET_EDITIONS_PER_DAY - sonnet),
+    creditsSpentThisMonth: Math.round(spent * 100) / 100,
+    creditBudget: AI_MONTHLY_CREDITS,
+    message: !open
+      ? "The presses are resting until next month (this site runs on a free plan). Every edition already printed is still here to read."
+      : editorModel === MODELS.editor
+        ? "Tonight's editor: Claude Sonnet 5.5"
+        : "Sonnet's shift is over for today. Tonight's pocket edition is edited by Claude Haiku 5.5.",
+  };
+}
+
+export async function readerEditionsLastHour(ipHash: string): Promise<number> {
+  const [r] = await sql<{ n: number }>`SELECT count(*)::int AS n FROM editions WHERE ip_hash = ${ipHash} AND created_at > now() - interval '1 hour'`;
+  return r?.n ?? 0;
+}
