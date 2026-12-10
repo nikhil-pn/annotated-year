@@ -1,0 +1,283 @@
+{
+ "slug": "the-stoic",
+ "readerName": "The Stoic",
+ "persona": "A philosophy reader who begins with ancient duty and mortality, then wanders toward the self-trust and solitude of Montaigne, Thoreau and Emerson.",
+ "highlights": [
+  {
+   "text": "Say this to yourself in the morning: Today I shall have to do with meddlers, with the ungrateful, with the insolent, with the crafty, with the envious and the selfish. All these vices have beset them, because they know not what is good and what is evil.",
+   "book": "Meditations",
+   "author": "Marcus Aurelius",
+   "date": "2026-01-05"
+  },
+  {
+   "text": "Order not your life as though you had ten thousand years to live.",
+   "book": "Meditations",
+   "author": "Marcus Aurelius",
+   "date": "2026-01-12"
+  },
+  {
+   "text": "It is the perfection of morals to spend each day as if it were the last of life, without excitement, without sloth, and without hypocrisy.",
+   "book": "Meditations",
+   "author": "Marcus Aurelius",
+   "date": "2026-01-19"
+  },
+  {
+   "text": "Short is the time which each of us has to live, and small the corner of the earth he has to live in.",
+   "book": "Meditations",
+   "author": "Marcus Aurelius",
+   "date": "2026-01-28"
+  },
+  {
+   "text": "Short is the life of every man; and thine is almost spent; spent, not honouring thyself, but seeking thy happiness in the souls of other men.",
+   "book": "Meditations",
+   "author": "Marcus Aurelius",
+   "date": "2026-02-04"
+  },
+  {
+   "text": "In fine, the life of the body is but a river, and the life of the soul a misty dream.",
+   "book": "Meditations",
+   "author": "Marcus Aurelius",
+   "date": "2026-02-08"
+  },
+  {
+   "text": "Existence is a warfare, and a journey in a strange land; and the end of fame is to be forgotten.",
+   "book": "Meditations",
+   "author": "Marcus Aurelius",
+   "date": "2026-02-11"
+  },
+  {
+   "text": "Recollect all the changes of which you have yourself been a witness.",
+   "book": "Meditations",
+   "author": "Marcus Aurelius",
+   "date": "2026-02-17"
+  },
+  {
+   "text": "This, too, you should remember: that in a very short time both you and he must die; and a little after not even the name of either shall remain.",
+   "book": "Meditations",
+   "author": "Marcus Aurelius",
+   "date": "2026-02-24"
+  },
+  {
+   "text": "Secondly, all things visible change in a moment, and are gone for ever.",
+   "book": "Meditations",
+   "author": "Marcus Aurelius",
+   "date": "2026-03-03"
+  },
+  {
+   "text": "Like one at the point of death despise this flesh, this corruptible bone and blood, this network texture of nerves, veins, and arteries.",
+   "book": "Meditations",
+   "author": "Marcus Aurelius",
+   "date": "2026-03-05"
+  },
+  {
+   "text": "For two things be ever ready: First, to do that only which reason, the sovereign and legislative faculty, suggests for the good of mankind: Secondly, to change your course on meeting any one who can correct and alter your opinion.",
+   "book": "Meditations",
+   "author": "Marcus Aurelius",
+   "date": "2026-03-09"
+  },
+  {
+   "text": "Have also at hand thoughts brief and fundamental, which readily may occur; sufficing to shut out the discordant clamour of the world, and to send you back without fretting at the task to which you return.",
+   "book": "Meditations",
+   "author": "Marcus Aurelius",
+   "date": "2026-03-16"
+  },
+  {
+   "text": "You will disappear again in that which produced you; or rather you will change and be resumed again into the productive intelligence.",
+   "book": "Meditations",
+   "author": "Marcus Aurelius",
+   "date": "2026-03-22"
+  },
+  {
+   "text": "Short is the longest posthumous fame, and this preserved through a succession of poor mortals, soon themselves to die; men who knew not themselves, far less those who died long ago.",
+   "book": "Meditations",
+   "author": "Marcus Aurelius",
+   "date": "2026-03-29"
+  },
+  {
+   "text": "Men are disturbed not by things, but by the views which they take of things. Thus death is nothing terrible, else it would have appeared so to Socrates. But the terror consists in our notion of death, that it is terrible.",
+   "book": "The Enchiridion",
+   "author": "Epictetus",
+   "date": "2026-04-04"
+  },
+  {
+   "text": "Demand not that events should happen as you wish; but wish them to happen as they do happen, and you will go on well.",
+   "book": "The Enchiridion",
+   "author": "Epictetus",
+   "date": "2026-04-11"
+  },
+  {
+   "text": "Never say of anything, \"I have lost it,\" but, \"I have restored it.\" Has your child died?",
+   "book": "The Enchiridion",
+   "author": "Epictetus",
+   "date": "2026-04-18"
+  },
+  {
+   "text": "Remember that you are an actor in a drama of such sort as the Author chooses—if short, then in a short one; if long, then in a long one.",
+   "book": "The Enchiridion",
+   "author": "Epictetus",
+   "date": "2026-04-25"
+  },
+  {
+   "text": "Let death and exile, and all other things which appear terrible, be daily before your eyes, but death chiefly; and you will never entertain an abject thought, nor too eagerly covet anything.",
+   "book": "The Enchiridion",
+   "author": "Epictetus",
+   "date": "2026-05-02"
+  },
+  {
+   "text": "Everything has two handles: one by which it may be borne, another by which it cannot.",
+   "book": "The Enchiridion",
+   "author": "Epictetus",
+   "date": "2026-05-09"
+  },
+  {
+   "text": "Be mostly silent, or speak merely what is needful, and in few words.",
+   "book": "The Enchiridion",
+   "author": "Epictetus",
+   "date": "2026-05-16"
+  },
+  {
+   "text": "If you would improve, lay aside such reasonings as these: \"If I neglect my affairs, I shall not have a maintenance; if I do not punish my servant, he will be good for nothing.\"",
+   "book": "The Enchiridion",
+   "author": "Epictetus",
+   "date": "2026-05-23"
+  },
+  {
+   "text": "Remember, then, that if you attribute freedom to things by nature dependent and take what belongs to others for your own, you will be hindered, you will lament, you will be disturbed, you will find fault both with gods and men.",
+   "book": "The Enchiridion",
+   "author": "Epictetus",
+   "date": "2026-05-27"
+  },
+  {
+   "text": "The premeditation of death is the premeditation of liberty; he who has learned to die has unlearned to serve. There is nothing evil in life for him who rightly comprehends that the privation of life is no evil: to know, how to die delivers us from all subjection and constraint.",
+   "book": "Essays of Michel de Montaigne",
+   "author": "Michel de Montaigne",
+   "date": "2026-06-03"
+  },
+  {
+   "text": "The most manifest sign of wisdom is a continual cheerfulness; her state is like that of things in the regions above the moon, always clear and serene.",
+   "book": "Essays of Michel de Montaigne",
+   "author": "Michel de Montaigne",
+   "date": "2026-06-14"
+  },
+  {
+   "text": "I would have a man begin with the main proposition. I know well enough what death and pleasure are; let no man give himself the trouble to anatomise them to me.",
+   "book": "Essays of Michel de Montaigne",
+   "author": "Michel de Montaigne",
+   "date": "2026-06-24"
+  },
+  {
+   "text": "This fancy will be more certainly understood by interrogation: \"What do I know?\" as I bear it with the emblem of a balance.",
+   "book": "Essays of Michel de Montaigne",
+   "author": "Michel de Montaigne",
+   "date": "2026-07-05"
+  },
+  {
+   "text": "If a man should importune me to give a reason why I loved him, I find it could no otherwise be expressed, than by making answer: because it was he, because it was I. There is, beyond all that I am able to say, I know not what inexplicable and fated power that brought on this union.",
+   "book": "Essays of Michel de Montaigne",
+   "author": "Michel de Montaigne",
+   "date": "2026-07-18"
+  },
+  {
+   "text": "It is not possible for any one who has not designed his life for some certain end, it is impossible for any one to arrange the pieces, who has not the whole form already contrived in his imagination. Of what use are colours to him that knows not what he is to paint?",
+   "book": "Essays of Michel de Montaigne",
+   "author": "Michel de Montaigne",
+   "date": "2026-07-27"
+  },
+  {
+   "text": "The glorious masterpiece of man is to live to purpose; all other things: to reign, to lay up treasure, to build, are but little appendices and props.",
+   "book": "Essays of Michel de Montaigne",
+   "author": "Michel de Montaigne",
+   "date": "2026-08-02"
+  },
+  {
+   "text": "I have no more made my book than my book has made me: 'tis a book consubstantial with the author, of a peculiar design, a parcel of my life, and whose business is not designed for others, as that of all other books is.",
+   "book": "Essays of Michel de Montaigne",
+   "author": "Michel de Montaigne",
+   "date": "2026-08-15"
+  },
+  {
+   "text": "The mass of men lead lives of quiet desperation. What is called resignation is confirmed desperation. From the desperate city you go into the desperate country, and have to console yourself with the bravery of minks and muskrats.",
+   "book": "Walden",
+   "author": "Henry David Thoreau",
+   "date": "2026-09-02"
+  },
+  {
+   "text": "I went to the woods because I wished to live deliberately, to front only the essential facts of life, and see if I could not learn what it had to teach, and not, when I came to die, discover that I had not lived.",
+   "book": "Walden",
+   "author": "Henry David Thoreau",
+   "date": "2026-09-04"
+  },
+  {
+   "text": "Why should I feel lonely? is not our planet in the Milky Way?",
+   "book": "Walden",
+   "author": "Henry David Thoreau",
+   "date": "2026-09-11"
+  },
+  {
+   "text": "I never found the companion that was so companionable as solitude.",
+   "book": "Walden",
+   "author": "Henry David Thoreau",
+   "date": "2026-09-12"
+  },
+  {
+   "text": "It would be better if there were but one inhabitant to a square mile, as where I live.",
+   "book": "Walden",
+   "author": "Henry David Thoreau",
+   "date": "2026-09-16"
+  },
+  {
+   "text": "It is life near the bone where it is sweetest. You are defended from being a trifler.",
+   "book": "Walden",
+   "author": "Henry David Thoreau",
+   "date": "2026-09-20"
+  },
+  {
+   "text": "Whoso would be a man, must be a nonconformist. He who would gather immortal palms must not be hindered by the name of goodness, but must explore if it be goodness.",
+   "book": "Essays: First Series",
+   "author": "Ralph Waldo Emerson",
+   "date": "2026-10-04"
+  },
+  {
+   "text": "Trust thyself: every heart vibrates to that iron string. Accept the place the divine providence has found for you, the society of your contemporaries, the connection of events.",
+   "book": "Essays: First Series",
+   "author": "Ralph Waldo Emerson",
+   "date": "2026-10-08"
+  },
+  {
+   "text": "Nothing is at last sacred but the integrity of your own mind.",
+   "book": "Essays: First Series",
+   "author": "Ralph Waldo Emerson",
+   "date": "2026-10-15"
+  },
+  {
+   "text": "To be great is to be misunderstood.",
+   "book": "Essays: First Series",
+   "author": "Ralph Waldo Emerson",
+   "date": "2026-10-22"
+  },
+  {
+   "text": "Absolve you to yourself, and you shall have the suffrage of the world.",
+   "book": "Essays: First Series",
+   "author": "Ralph Waldo Emerson",
+   "date": "2026-10-29"
+  },
+  {
+   "text": "Nothing can bring you peace but yourself. Nothing can bring you peace but the triumph of principles.",
+   "book": "Essays: First Series",
+   "author": "Ralph Waldo Emerson",
+   "date": "2026-11-02"
+  },
+  {
+   "text": "Speak what you think now in hard words and to-morrow speak what to-morrow thinks in hard words again, though it contradict every thing you said to-day.—'Ah, so you shall be sure to be misunderstood.'—Is it so bad then to be misunderstood?",
+   "book": "Essays: First Series",
+   "author": "Ralph Waldo Emerson",
+   "date": "2026-11-12"
+  },
+  {
+   "text": "Life only avails, not the having lived.",
+   "book": "Essays: First Series",
+   "author": "Ralph Waldo Emerson",
+   "date": "2026-11-20"
+  }
+ ]
+}

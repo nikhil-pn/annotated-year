@@ -1,0 +1,283 @@
+{
+ "slug": "the-builder",
+ "readerName": "The Builder",
+ "persona": "A founder and engineer who spends the year learning how to make things happen, then learns to slow down and protect his time.",
+ "highlights": [
+  {
+   "text": "It was about this time I conceiv'd the bold and arduous project of arriving at moral perfection.",
+   "book": "The Autobiography of Benjamin Franklin",
+   "author": "Benjamin Franklin",
+   "date": "2026-01-03"
+  },
+  {
+   "text": "Lose no time; be always employ'd in something useful; cut off all unnecessary actions.",
+   "book": "The Autobiography of Benjamin Franklin",
+   "author": "Benjamin Franklin",
+   "date": "2026-01-05"
+  },
+  {
+   "text": "Let all your things have their places; let each part of your business have its time.",
+   "book": "The Autobiography of Benjamin Franklin",
+   "author": "Benjamin Franklin",
+   "date": "2026-01-09"
+  },
+  {
+   "text": "Make no expense but to do good to others or yourself; i.e., waste nothing.",
+   "book": "The Autobiography of Benjamin Franklin",
+   "author": "Benjamin Franklin",
+   "date": "2026-01-14"
+  },
+  {
+   "text": "I should have mentioned before, that, in the autumn of the preceding year, I had form'd most of my ingenious acquaintance into a club of mutual improvement, which we called the Junto; we met on Friday evenings.",
+   "book": "The Autobiography of Benjamin Franklin",
+   "author": "Benjamin Franklin",
+   "date": "2026-01-22"
+  },
+  {
+   "text": "In order to secure my credit and character as a tradesman, I took care not only to be in reality industrious and frugal, but to avoid all appearances to the contrary.",
+   "book": "The Autobiography of Benjamin Franklin",
+   "author": "Benjamin Franklin",
+   "date": "2026-01-30"
+  },
+  {
+   "text": "So convenient a thing it is to be a reasonable creature, since it enables one to find or make a reason for everything one has a mind to do.",
+   "book": "The Autobiography of Benjamin Franklin",
+   "author": "Benjamin Franklin",
+   "date": "2026-02-06"
+  },
+  {
+   "text": "This is another instance of the truth of an old maxim I had learned, which says, \"He that has once done you a kindness will be more ready to do you another, than he whom you yourself have obliged.\"",
+   "book": "The Autobiography of Benjamin Franklin",
+   "author": "Benjamin Franklin",
+   "date": "2026-02-13"
+  },
+  {
+   "text": "Human felicity is produc'd not so much by great pieces of good fortune that seldom happen, as by little advantages that occur every day.",
+   "book": "The Autobiography of Benjamin Franklin",
+   "author": "Benjamin Franklin",
+   "date": "2026-02-20"
+  },
+  {
+   "text": "Eat not to dullness; drink not to elevation.",
+   "book": "The Autobiography of Benjamin Franklin",
+   "author": "Benjamin Franklin",
+   "date": "2026-02-27"
+  },
+  {
+   "text": "All warfare is based on deception.",
+   "book": "The Art of War",
+   "author": "Sun Tzu",
+   "date": "2026-03-02"
+  },
+  {
+   "text": "Hence to fight and conquer in all your battles is not supreme excellence; supreme excellence consists in breaking the enemy's resistance without fighting.",
+   "book": "The Art of War",
+   "author": "Sun Tzu",
+   "date": "2026-03-06"
+  },
+  {
+   "text": "Hence the saying: If you know the enemy and know yourself, you need not fear the result of a hundred battles. If you know yourself but not the enemy, for every victory gained you will also suffer a defeat.",
+   "book": "The Art of War",
+   "author": "Sun Tzu",
+   "date": "2026-03-11"
+  },
+  {
+   "text": "In war, then, let your great object be victory, not lengthy campaigns.",
+   "book": "The Art of War",
+   "author": "Sun Tzu",
+   "date": "2026-03-19"
+  },
+  {
+   "text": "Hold out baits to entice the enemy. Feign disorder, and crush him.",
+   "book": "The Art of War",
+   "author": "Sun Tzu",
+   "date": "2026-03-27"
+  },
+  {
+   "text": "There is no instance of a country having benefited from prolonged warfare.",
+   "book": "The Art of War",
+   "author": "Sun Tzu",
+   "date": "2026-03-30"
+  },
+  {
+   "text": "Water shapes its course according to the nature of the ground over which it flows; the soldier works out his victory in relation to the foe whom he is facing.",
+   "book": "The Art of War",
+   "author": "Sun Tzu",
+   "date": "2026-04-03"
+  },
+  {
+   "text": "Let your plans be dark and impenetrable as night, and when you move, fall like a thunderbolt.",
+   "book": "The Art of War",
+   "author": "Sun Tzu",
+   "date": "2026-04-08"
+  },
+  {
+   "text": "Thus it is that in war the victorious strategist only seeks battle after the victory has been won, whereas he who is destined to defeat first fights and afterwards looks for victory.",
+   "book": "The Art of War",
+   "author": "Sun Tzu",
+   "date": "2026-04-14"
+  },
+  {
+   "text": "The spirit of self-help is the root of all genuine growth in the individual; and, exhibited in the lives of many, it constitutes the true source of national vigour and strength. Help from without is often enfeebling in its effects, but help from within invariably invigorates.",
+   "book": "Self-Help",
+   "author": "Samuel Smiles",
+   "date": "2026-04-29"
+  },
+  {
+   "text": "Nothing that is of real worth can be achieved without courageous working. Man owes his growth chiefly to that active striving of the will, that encounter with difficulty, which we call effort; and it is astonishing to find how often results apparently impracticable are thus made possible.",
+   "book": "Self-Help",
+   "author": "Samuel Smiles",
+   "date": "2026-05-09"
+  },
+  {
+   "text": "Hence energy of will may be defined to be the very central power of character in a man—in a word, it is the Man himself. It gives impulse to his every action, and soul to every effort.",
+   "book": "Self-Help",
+   "author": "Samuel Smiles",
+   "date": "2026-05-17"
+  },
+  {
+   "text": "De Maistre says that \"to know how to wait is the great secret of success.\" We must sow before we can reap, and often have to wait long, content meanwhile to look patiently forward in hope; the fruit best worth waiting for often ripening the slowest.",
+   "book": "Self-Help",
+   "author": "Samuel Smiles",
+   "date": "2026-05-26"
+  },
+  {
+   "text": "So it was said of Nicholas Poussin, the painter, that the rule of his conduct was, that \"whatever was worth doing at all was worth doing well;\" and when asked, late in life, by his friend Vigneul de Marville, by what means he had gained so high a reputation among the painters of Italy, Poussin emphatically answered, \"Because I have neglected nothing.\"",
+   "book": "Self-Help",
+   "author": "Samuel Smiles",
+   "date": "2026-06-04"
+  },
+  {
+   "text": "The very greatest men have been among the least believers in the power of genius, and as worldly wise and persevering as successful men of the commoner sort. Some have even defined genius to be only common sense intensified.",
+   "book": "Self-Help",
+   "author": "Samuel Smiles",
+   "date": "2026-06-12"
+  },
+  {
+   "text": "Failure in any good cause is, however, honourable, whilst success in any bad cause is merely infamous.",
+   "book": "Self-Help",
+   "author": "Samuel Smiles",
+   "date": "2026-06-20"
+  },
+  {
+   "text": "Indeed, \"how not to do it\" is of all things the easiest learnt: it needs neither teaching, effort, self-denial, industry, patience, perseverance, nor judgment.",
+   "book": "Self-Help",
+   "author": "Samuel Smiles",
+   "date": "2026-06-27"
+  },
+  {
+   "text": "As if you could kill time without injuring eternity.",
+   "book": "Walden",
+   "author": "Henry David Thoreau",
+   "date": "2026-07-06"
+  },
+  {
+   "text": "I went to the woods because I wished to live deliberately, to front only the essential facts of life, and see if I could not learn what it had to teach, and not, when I came to die, discover that I had not lived.",
+   "book": "Walden",
+   "author": "Henry David Thoreau",
+   "date": "2026-07-08"
+  },
+  {
+   "text": "Simplicity, simplicity, simplicity! I say, let your affairs be as two or three, and not a hundred or a thousand; instead of a million count half a dozen, and keep your accounts on your thumb nail.",
+   "book": "Walden",
+   "author": "Henry David Thoreau",
+   "date": "2026-07-12"
+  },
+  {
+   "text": "But lo! men have become the tools of their tools. The man who independently plucked the fruits when he was hungry is become a farmer; and he who stood under a tree for shelter, a housekeeper.",
+   "book": "Walden",
+   "author": "Henry David Thoreau",
+   "date": "2026-07-19"
+  },
+  {
+   "text": "I never found the companion that was so companionable as solitude.",
+   "book": "Walden",
+   "author": "Henry David Thoreau",
+   "date": "2026-07-22"
+  },
+  {
+   "text": "Time is but the stream I go a-fishing in. I drink at it; but while I drink I see the sandy bottom and detect how shallow it is. Its thin current slides away, but eternity remains.",
+   "book": "Walden",
+   "author": "Henry David Thoreau",
+   "date": "2026-07-27"
+  },
+  {
+   "text": "Every morning was a cheerful invitation to make my life of equal simplicity, and I may say innocence, with Nature herself.",
+   "book": "Walden",
+   "author": "Henry David Thoreau",
+   "date": "2026-08-03"
+  },
+  {
+   "text": "If a man does not keep pace with his companions, perhaps it is because he hears a different drummer.",
+   "book": "Walden",
+   "author": "Henry David Thoreau",
+   "date": "2026-08-10"
+  },
+  {
+   "text": "To be awake is to be alive. I have never yet met a man who was quite awake.",
+   "book": "Walden",
+   "author": "Henry David Thoreau",
+   "date": "2026-08-17"
+  },
+  {
+   "text": "Only that day dawns to which we are awake. There is more day to dawn.",
+   "book": "Walden",
+   "author": "Henry David Thoreau",
+   "date": "2026-08-25"
+  },
+  {
+   "text": "Trust thyself: every heart vibrates to that iron string. Accept the place the divine providence has found for you, the society of your contemporaries, the connection of events.",
+   "book": "Essays: First Series",
+   "author": "Ralph Waldo Emerson",
+   "date": "2026-09-14"
+  },
+  {
+   "text": "A foolish consistency is the hobgoblin of little minds, adored by little statesmen and philosophers and divines.",
+   "book": "Essays: First Series",
+   "author": "Ralph Waldo Emerson",
+   "date": "2026-09-21"
+  },
+  {
+   "text": "There is a time in every man's education when he arrives at the conviction that envy is ignorance; that imitation is suicide; that he must take himself for better for worse as his portion; that though the wide universe is full of good, no kernel of nourishing corn can come to him but through his toil bestowed on that plot of ground which is given to him to till.",
+   "book": "Essays: First Series",
+   "author": "Ralph Waldo Emerson",
+   "date": "2026-09-29"
+  },
+  {
+   "text": "Insist on yourself; never imitate. Your own gift you can present every moment with the cumulative force of a whole life's cultivation; but of the adopted talent of another you have only an extemporaneous half possession.",
+   "book": "Essays: First Series",
+   "author": "Ralph Waldo Emerson",
+   "date": "2026-10-06"
+  },
+  {
+   "text": "Life only avails, not the having lived. Power ceases in the instant of repose; it resides in the moment of transition from a past to a new state, in the shooting of the gulf, in the darting to an aim.",
+   "book": "Essays: First Series",
+   "author": "Ralph Waldo Emerson",
+   "date": "2026-10-13"
+  },
+  {
+   "text": "Nothing can bring you peace but yourself. Nothing can bring you peace but the triumph of principles.",
+   "book": "Essays: First Series",
+   "author": "Ralph Waldo Emerson",
+   "date": "2026-10-20"
+  },
+  {
+   "text": "To be great is to be misunderstood. I suppose no man can violate his nature.",
+   "book": "Essays: First Series",
+   "author": "Ralph Waldo Emerson",
+   "date": "2026-10-28"
+  },
+  {
+   "text": "Society is a joint-stock company, in which the members agree, for the better securing of his bread to each shareholder, to surrender the liberty and culture of the eater.",
+   "book": "Essays: First Series",
+   "author": "Ralph Waldo Emerson",
+   "date": "2026-11-05"
+  },
+  {
+   "text": "And so the reliance on Property, including the reliance on governments which protect it, is the want of self-reliance.",
+   "book": "Essays: First Series",
+   "author": "Ralph Waldo Emerson",
+   "date": "2026-11-14"
+  }
+ ]
+}
