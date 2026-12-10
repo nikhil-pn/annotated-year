@@ -1,0 +1,181 @@
+/* "Print this annual": the edition as a paginated A4 booklet. */
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm 15mm 18mm;
+  }
+  @page :first {
+    margin: 0;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    font-size: 10.5pt;
+  }
+  body::before,
+  .cover__grain,
+  .site-header,
+  .site-footer,
+  .skip,
+  .no-print,
+  .actions,
+  .quiz__result button {
+    display: none !important;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .cover--animate,
+  .cover--animate * {
+    animation: none !important;
+  }
+
+  /* cover = page one, full bleed */
+  .edition__cover {
+    display: block;
+    padding: 0;
+    margin: 0;
+    max-width: none;
+    break-after: page;
+  }
+  .edition__cover-inner {
+    max-width: none;
+    width: 210mm;
+    height: 297mm;
+  }
+  .edition__cover .cover {
+    width: 210mm;
+    height: 297mm;
+    aspect-ratio: auto;
+    box-shadow: none;
+  }
+
+  .edition__pages {
+    max-width: none;
+    padding: 0;
+  }
+  .sheet {
+    padding-bottom: 0;
+    break-before: page;
+  }
+  .sheet:first-child {
+    break-before: auto;
+  }
+  .folio {
+    margin-bottom: 9mm;
+  }
+  .sheet__title {
+    font-size: 34pt;
+    margin-bottom: 8mm;
+  }
+  .sheet__dek {
+    margin-top: -4mm;
+  }
+  .chapter__headline {
+    font-size: 40pt;
+  }
+
+  /* keep marginal notes in the margin column on paper */
+  .para {
+    grid-template-columns: minmax(0, 1fr) 48mm;
+    column-gap: 8mm;
+    break-inside: avoid;
+  }
+  .margin {
+    margin: 0.2em 0 0.8em;
+    padding: 0 0 0 3mm;
+    border-left: 0.5pt solid var(--accent);
+    border-top: 0;
+  }
+  .note {
+    font-size: 7.8pt;
+  }
+  .pull {
+    margin-left: 0;
+    break-inside: avoid;
+  }
+  .pull p {
+    font-size: 22pt;
+  }
+
+  .letter__body {
+    columns: 2;
+    column-gap: 8mm;
+    max-width: none;
+  }
+
+  .numbers__bigs {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .big__n {
+    font-size: 56pt;
+  }
+  .months__bar {
+    animation: none;
+  }
+  .numbers__grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8mm;
+    margin-top: 12mm;
+  }
+  .numbers__orn {
+    grid-column: 1 / -1;
+    width: 90mm;
+  }
+
+  .sentence {
+    margin: 0;
+    padding: 14mm;
+    min-height: 240mm;
+  }
+  .sentence__q p {
+    font-size: 36pt;
+  }
+
+  .q {
+    break-inside: avoid;
+    padding: 4mm 0 4mm 12mm;
+  }
+  .q::before {
+    font-size: 22pt;
+    top: 3mm;
+  }
+  .q__opts {
+    grid-template-columns: 1fr 1fr;
+  }
+  .q__opt {
+    min-height: 0;
+    padding: 1.5mm 3mm;
+    font-size: 9.5pt;
+  }
+
+  .receipts {
+    min-width: 0;
+    font-size: 7.5pt;
+  }
+  .receipts__note {
+    font-size: 8pt;
+    min-width: 0;
+  }
+
+  .appendix__cols {
+    columns: 3;
+    column-gap: 6mm;
+  }
+  .appendix__book ol {
+    font-size: 8.5pt;
+  }
+
+  a {
+    text-decoration: none;
+  }
+  .toc a {
+    padding: 2.5mm 0;
+  }
+}
