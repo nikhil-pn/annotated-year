@@ -8,6 +8,18 @@ import "../styles/press.css";
 
 const ORDER: Stage[] = ["queued", "sorting", "tagging", "counting", "writing", "setting", "done"];
 
+// Name the model that actually did the work (from its receipts), and say so when a desk fell back.
+function liveWho(stage: Stage, planned: string, receipts: Receipt[]): string {
+  const desk = stage === "sorting" ? "sorting" : stage === "tagging" ? "copy" : stage === "writing" ? "editor" : null;
+  if (!desk) return planned;
+  const rs = receipts.filter((r) => r.desk === desk && r.provider !== "cache");
+  if (!rs.length) return planned;
+  const ok = rs.filter((r) => !/^failed/.test(r.note ?? ""));
+  if (!ok.length) return "Model unavailable · simple fallback used";
+  const last = ok[ok.length - 1];
+  return `${modelLabel(last.model)} · AI Gateway${/fallback/.test(last.note ?? "") ? " (fallback)" : ""}`;
+}
+
 const DESKS: { stage: Stage; name: string; who: string; doing: string; done: string }[] = [
   { stage: "sorting", name: "Sorting desk", who: "DeepSeek V4 Flash · AI Gateway", doing: "Turning your pages into passages", done: "Passages sorted" },
   { stage: "tagging", name: "Copy desk", who: "DeepSeek V4 Flash · AI Gateway", doing: "Tagging every passage with three ideas", done: "Every passage tagged" },
@@ -143,7 +155,7 @@ export default function Press() {
                     {d.name}
                     <span className="sr-only"> ({state})</span>
                   </p>
-                  <p className="deskrow__who label">{d.who}</p>
+                  <p className="deskrow__who label">{liveWho(d.stage, d.who, e?.receipts ?? [])}</p>
                   <p className="deskrow__doing">
                     {state === "done" ? d.done : state === "active" ? d.doing : state === "failed" ? "Stopped here" : "Waiting"}
                     {state === "active" && d.stage === "tagging" && total > 0 && (
