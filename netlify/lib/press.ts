@@ -5,6 +5,7 @@ import { sql, passageHash, normText } from "./db";
 import { MODELS, cheapJson, claudeTool, credits, mockMode } from "./ai";
 import { computeStats } from "./stats";
 import { pickEditorModel } from "./guards";
+import { publicError } from "./http";
 import { editorSystem, editorUser, editionTool, validateBody, fallbackBody, clozeQuestions } from "./editor";
 import { mockTags, mockBody, mockSorted } from "./mock";
 import { IDEAS, type EditionBody, type HighlightIn, type Idea, type Receipt, type Stage } from "../../src/shared/types";
@@ -80,7 +81,7 @@ async function copyDesk(editionId: string): Promise<{ tagged: number; cacheHits:
         items = Array.isArray(res.data?.items) ? res.data.items : [];
         receipt = res.receipt;
       } catch (e) {
-        receipt = { desk: "copy", provider: "openrouter", model: MODELS.copy, inputTokens: 0, outputTokens: 0, credits: 0, ms: 0, note: `failed: ${String(e).slice(0, 80)}` };
+        receipt = { desk: "copy", provider: "openrouter", model: MODELS.copy, inputTokens: 0, outputTokens: 0, credits: 0, ms: 0, note: `failed: ${publicError(e, 80)}` };
       }
     }
     await logReceipt(editionId, receipt, batch.length);
@@ -124,9 +125,9 @@ async function sortingDesk(editionId: string, raw: string): Promise<HighlightIn[
 
 /** Run the whole press for one queued edition. Safe to call twice: only one caller wins the 'queued' row. */
 export async function runPress(editionId: string): Promise<void> {
-  const [ed] = await sql<{ id: string; mode: string; raw_input: string | null; reader_name: string; is_sample: boolean }>`
+  const [ed] = await sql<{ id: string; mode: string; raw_input: string | null; reader_name: string; is_sample: boolean; editor_model: string | null }>`
     UPDATE editions SET stage = 'sorting', stage_detail = '{}'::jsonb
-    WHERE id = ${editionId} AND stage IN ('queued') RETURNING id, mode, raw_input, reader_name, is_sample`;
+    WHERE id = ${editionId} AND stage IN ('queued') RETURNING id, mode, raw_input, reader_name, is_sample, editor_model`;
   if (!ed) return;
   try {
     // 1. Sorting desk (paste mode only): loose text becomes rows.
@@ -163,7 +164,7 @@ export async function runPress(editionId: string): Promise<void> {
       SELECT eh.idx, p.text, p.book, p.author, eh.kind, eh.note, to_char(eh.highlighted_on, 'YYYY-MM-DD') AS date, p.ideas, p.gist
       FROM edition_highlights eh JOIN passages p ON p.hash = eh.passage_hash
       WHERE eh.edition_id = ${editionId} ORDER BY eh.idx`;
-    const model = ed.is_sample ? MODELS.editor : await pickEditorModel();
+    const model = ed.is_sample ? MODELS.editor : (ed.editor_model ?? (await pickEditorModel()));
     await setStage(editionId, "writing", { message: model === MODELS.editor ? "Claude Sonnet 5.5 is writing" : "Claude Haiku 5.5 is writing the pocket edition", model });
 
     let body: EditionBody | null = null;
@@ -186,7 +187,7 @@ export async function runPress(editionId: string): Promise<void> {
         body = validateBody(res.data, highlights.length, stats);
         if (body) break;
       } catch (e) {
-        await logReceipt(editionId, { desk: "editor", provider: "anthropic", model: m, inputTokens: 0, outputTokens: 0, credits: 0, ms: 0, note: `failed: ${String(e).slice(0, 100)}` });
+        await logReceipt(editionId, { desk: "editor", provider: "anthropic", model: m, inputTokens: 0, outputTokens: 0, credits: 0, ms: 0, note: `failed: ${publicError(e, 100)}` });
       }
     }
     if (!body) body = fallbackBody(highlights, stats, ed.reader_name);
@@ -196,7 +197,7 @@ export async function runPress(editionId: string): Promise<void> {
     body.quiz = [...body.quiz.slice(0, 3), ...clozeQuestions(highlights, 5 - Math.min(3, body.quiz.length))].slice(0, 5);
     await sql`UPDATE editions SET body = ${JSON.stringify(body)}::jsonb, stage = 'done', stage_detail = '{}'::jsonb, completed_at = now() WHERE id = ${editionId}`;
   } catch (e) {
-    await setStage(editionId, "failed", { message: String((e as Error)?.message ?? e).slice(0, 300) });
+    await setStage(editionId, "failed", { message: publicError(e, 300) });
   }
 }
 

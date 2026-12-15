@@ -13,10 +13,34 @@ export async function monthSpend(): Promise<number> {
   return Number(r?.c ?? 0);
 }
 
+export const SITE_EDITIONS_PER_HOUR = Number(process.env.SITE_EDITIONS_PER_HOUR ?? 30);
+// Worst-case credits an unfinished edition may still spend (a Sonnet edition measures ~6).
+const RESERVE_SONNET = 7, RESERVE_POCKET = 1;
+
+/** Sonnet editions today: editions admitted with Sonnet, plus receipts from editions admitted before that column existed. */
 export async function sonnetEditionsToday(): Promise<number> {
   const [r] = await sql<{ n: number }>`
-    SELECT count(*)::int AS n FROM ai_calls
-    WHERE desk = 'editor' AND model = ${MODELS.editor} AND credits > 0 AND created_at >= date_trunc('day', now())`;
+    SELECT (
+      (SELECT count(*) FROM editions
+        WHERE editor_model = ${MODELS.editor} AND NOT is_sample AND stage <> 'failed' AND created_at >= date_trunc('day', now()))
+      +
+      (SELECT count(*) FROM ai_calls a LEFT JOIN editions e ON e.id = a.edition_id
+        WHERE a.desk = 'editor' AND a.model = ${MODELS.editor} AND a.credits > 0 AND a.created_at >= date_trunc('day', now())
+          AND (e.id IS NULL OR e.editor_model IS NULL))
+    )::int AS n`;
+  return r?.n ?? 0;
+}
+
+/** Credits that editions still on the press may yet spend: counted against the cap before they spend it. */
+export async function reservedCredits(): Promise<number> {
+  const [r] = await sql<{ c: string }>`
+    SELECT COALESCE(sum(CASE WHEN editor_model = ${MODELS.editor} THEN ${RESERVE_SONNET}::numeric ELSE ${RESERVE_POCKET}::numeric END), 0)::text AS c
+    FROM editions WHERE stage NOT IN ('done', 'failed') AND NOT is_sample AND created_at > now() - interval '30 minutes'`;
+  return Number(r?.c ?? 0);
+}
+
+export async function siteEditionsLastHour(): Promise<number> {
+  const [r] = await sql<{ n: number }>`SELECT count(*)::int AS n FROM editions WHERE NOT is_sample AND created_at > now() - interval '1 hour'`;
   return r?.n ?? 0;
 }
 
@@ -25,8 +49,8 @@ export async function pickEditorModel(): Promise<string> {
 }
 
 export async function pressStatus() {
-  const [spent, sonnet] = await Promise.all([monthSpend(), sonnetEditionsToday()]);
-  const open = spent < AI_MONTHLY_CREDITS;
+  const [spent, reserved, sonnet] = await Promise.all([monthSpend(), reservedCredits(), sonnetEditionsToday()]);
+  const open = spent + reserved < AI_MONTHLY_CREDITS;
   const editorModel = sonnet < SONNET_EDITIONS_PER_DAY ? MODELS.editor : MODELS.editorPocket;
   return {
     pressesOpen: open,
