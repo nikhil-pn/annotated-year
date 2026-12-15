@@ -107,7 +107,9 @@ export async function cheapJson<T>(opts: { desk: Receipt["desk"]; system: string
     const t1 = Date.now();
     const msg = await getAnthropic().messages.create({
       model: MODELS.copyFallback,
-      max_tokens: opts.maxTokens,
+      max_tokens: opts.maxTokens + 1000,
+      // Haiku 5.5 thinks by default; on a small budget that left no room for the JSON itself.
+      thinking: { type: "disabled" },
       system: opts.system + "\nReply with one JSON object only, no prose.",
       messages: [{ role: "user", content: opts.user }],
     });
