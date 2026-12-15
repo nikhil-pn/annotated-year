@@ -1,7 +1,4 @@
-import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { getSamples } from "../api";
-import type { CommonsData } from "../shared/types";
 
 export function SiteHeader() {
   const { pathname } = useLocation();
@@ -16,9 +13,9 @@ export function SiteHeader() {
           <span className="wordmark__vol">Vol. 2026</span>
         </Link>
         <nav className="site-nav" aria-label="Main">
-          <NavLink to="/e/the-builder">Read a sample</NavLink>
-          <NavLink to="/commons">The Commons</NavLink>
-          <NavLink to="/how">How it's made</NavLink>
+          <NavLink to="/e/the-builder">Sample</NavLink>
+          <NavLink to="/commons">Commons</NavLink>
+          <NavLink to="/how">How it works</NavLink>
           {!onMake && (
             <Link to="/make" className="btn btn--small btn--accent">
               Make my edition
@@ -31,40 +28,20 @@ export function SiteHeader() {
 }
 
 export function SiteFooter() {
-  const [samples, setSamples] = useState<CommonsData["recent"]>([]);
-  useEffect(() => {
-    getSamples().then(setSamples, () => {});
-  }, []);
   return (
     <footer className="site-footer no-print">
-      <div className="page site-footer__grid">
-        <div>
-          <p className="site-footer__big">
-            Everyone wraps what they played. <em>We print what you underlined.</em>
-          </p>
-          <p className="label">Set in Fraunces &amp; Newsreader · Printed on Netlify · Week 2 of Netlify Unwrapped</p>
-        </div>
-        <div>
-          <p className="label label--accent">The paper</p>
-          <ul>
-            <li><Link to="/make">Make my edition</Link></li>
-            {samples.slice(0, 3).map((s) => (
-              <li key={s.slug}>
-                <Link to={`/e/${s.slug}`}>{s.readerName}</Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <p className="label label--accent">The press</p>
-          <ul>
-            <li><Link to="/commons">The Commons</Link></li>
-            <li><Link to="/how">How it's made</Link></li>
-            <li><Link to="/how#guards">Credit guards</Link></li>
-            <li><Link to="/how#sql">The SQL</Link></li>
-          </ul>
-        </div>
+      <div className="page site-footer__row">
+        <p className="site-footer__big">
+          Everyone wraps what they played. <em>We print what you underlined.</em>
+        </p>
+        <nav className="site-footer__links" aria-label="Footer">
+          <Link to="/make">Make yours</Link>
+          <Link to="/commons">Commons</Link>
+          <Link to="/how">How it works</Link>
+          <Link to="/how#guards">Credit guards</Link>
+        </nav>
       </div>
+      <p className="page label site-footer__note">Printed on Netlify · AI Gateway + Netlify Database · Netlify Unwrapped 2026</p>
     </footer>
   );
 }
