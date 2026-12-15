@@ -29,7 +29,7 @@ Thinking, Fast and Slow, Daniel Kahneman`,
 Jan - Four Thousand Weeks: "the day will never arrive when you finally have everything under control"
 Feb, reading Seneca on the train. "While we are postponing, life speeds by."
 March: Middlemarch, finally. "What do we live for, if it is not to make life less difficult to each other?"
-- Thoreau (summer): simplicity, simplicity, simplicity!
+- Walden (summer): simplicity, simplicity, simplicity!
 note to self: read less news, more books. Oct.
 Dec: "very little is needed to make a happy life" (Marcus Aurelius)`,
   },
