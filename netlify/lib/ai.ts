@@ -1,6 +1,7 @@
 // AI routing through Netlify AI Gateway. No API keys live in this repo: Netlify injects
 // ANTHROPIC_* and OPENROUTER_* at request time (credit-based plans, after one production deploy).
 import Anthropic from "@anthropic-ai/sdk";
+import { publicError } from "./http";
 import type { Receipt } from "../../src/shared/types";
 
 /** USD per 1M tokens, from https://api.netlify.com/api/v1/ai-gateway/providers/detailed (11 Dec 2026). */
@@ -126,7 +127,7 @@ export async function cheapJson<T>(opts: { desk: Receipt["desk"]; system: string
       receipt: {
         desk: opts.desk, provider: "anthropic", model: MODELS.copyFallback, inputTokens: inTok, outputTokens: outTok,
         credits: credits(MODELS.copyFallback, inTok, outTok), ms: Date.now() - t1,
-        note: `fallback: ${String((err as Error)?.message ?? err).slice(0, 80)}`,
+        note: `fallback: ${publicError(err, 80)}`,
       },
     };
   }
