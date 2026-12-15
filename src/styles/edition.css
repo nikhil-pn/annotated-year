@@ -699,6 +699,8 @@
 .sentence__q p::after {
   content: "\201d";
 }
+.sentence__q--title p::before,
+.sentence__q--title p::after { content: none; }
 .sentence__q footer {
   font-size: 20px;
 }

@@ -32,9 +32,13 @@ function Note({ n, h, id }: { n: number; h: HighlightOut; id: string }) {
     <li className="note" id={id}>
       <span className="note__n">{sup(n)}</span>
       <span className="note__body">
-        <span className="note__q">{smart(`"${truncate(h.text, 140)}"`)}</span>
+        {h.kind === "title" ? (
+          <span className="note__q"><em>{h.book}</em></span>
+        ) : (
+          <span className="note__q">{smart(`"${truncate(h.text, 140)}"`)}</span>
+        )}
         <span className="note__src">
-          <em>{h.book}</em>
+          {h.kind === "title" ? (h.author ?? "on your list") : <em>{h.book}</em>}
           {h.date ? `, ${fmtDate(h.date)}` : ""}
           {h.kind === "note" ? " · your note" : ""}
         </span>
@@ -45,7 +49,8 @@ function Note({ n, h, id }: { n: number; h: HighlightOut; id: string }) {
 
 function ChapterView({ e, ch, index, page, hl }: { e: Edition; ch: Chapter; index: number; page: number; hl: Map<number, HighlightOut> }) {
   let n = 0;
-  const pull = hl.get(ch.pullQuote);
+  const pullH = hl.get(ch.pullQuote);
+  const pull = pullH && pullH.kind !== "title" ? pullH : undefined;
   const pullAfter = ch.paragraphs.length > 2 ? 1 : 0;
   return (
     <section className="chapter sheet" id={`ch-${index + 1}`} aria-labelledby={`ch-${index + 1}-h`}>
@@ -107,6 +112,11 @@ function ChapterView({ e, ch, index, page, hl }: { e: Edition; ch: Chapter; inde
   );
 }
 
+function numWord(n: number) {
+  const w = ["No questions", "One question", "Two questions", "Three questions", "Four questions", "Five questions", "Six questions", "Seven questions"];
+  return w[n] ?? `${n} questions`;
+}
+
 function Actions({ e, end }: { e: Edition; end?: boolean }) {
   const [copied, setCopied] = useState(false);
   const url = typeof window !== "undefined" ? `${window.location.origin}/e/${e.slug}` : `/e/${e.slug}`;
@@ -138,7 +148,7 @@ function Actions({ e, end }: { e: Edition; end?: boolean }) {
           Your year as a receipt
         </Link>
       )}
-      <Link to="/make" className="btn btn--small btn--accent">
+      <Link to="/make" className="btn btn--small btn--accent btn--brand">
         Make your own <span className="arrow" aria-hidden="true">→</span>
       </Link>
     </div>
@@ -226,13 +236,15 @@ export default function EditionPage() {
 
   const b = e.body;
   const sentence = hl.get(b.sentenceOfTheYear);
+  const isTitle = sentence?.kind === "title";
+  const sentenceLabel = isTitle ? "The book of the year" : "The sentence of the year";
   const chStart = 6;
   const after = chStart + b.chapters.length * 2;
   const contents = [
     { id: "letter", t: "From the editor", p: 3 },
     { id: "numbers", t: "The year in numbers", p: 4 },
     ...b.chapters.map((c, i) => ({ id: `ch-${i + 1}`, t: c.headline, p: chStart + i * 2, k: `${roman(i + 1)}. ${cap(c.idea)}` })),
-    { id: "sentence", t: "The sentence of the year", p: after },
+    { id: "sentence", t: sentenceLabel, p: after },
     { id: "quiz", t: "What did you actually learn?", p: after + 1 },
     { id: "colophon", t: "Colophon", p: after + 2 },
     { id: "appendix", t: "Appendix: every passage", p: after + 3 },
@@ -318,15 +330,21 @@ export default function EditionPage() {
 
         {sentence && (
           <section className="sentence sheet" id="sentence" aria-labelledby="sentence-h">
-            <Folio e={e} page={after} section="The sentence of the year" />
+            <Folio e={e} page={after} section={sentenceLabel} />
             <h2 id="sentence-h" className="label">
-              The sentence of the year
+              {sentenceLabel}
             </h2>
-            <blockquote className={`sentence__q${sentence.text.length > 260 ? " sentence__q--long" : sentence.text.length > 150 ? " sentence__q--mid" : ""}`} data-reveal>
-              <p>{smart(sentence.text)}</p>
+            <blockquote className={`sentence__q${isTitle ? " sentence__q--title" : ""}${sentence.text.length > 260 ? " sentence__q--long" : sentence.text.length > 150 ? " sentence__q--mid" : ""}`} data-reveal>
+              <p>{isTitle ? <em>{sentence.book}</em> : smart(sentence.text)}</p>
               <footer>
-                {sentence.author && <span>{sentence.author}, </span>}
-                <em>{sentence.book}</em>
+                {isTitle ? (
+                  sentence.author && <span>{sentence.author}</span>
+                ) : (
+                  <>
+                    {sentence.author && <span>{sentence.author}, </span>}
+                    <em>{sentence.book}</em>
+                  </>
+                )}
                 {sentence.date && <span className="label"> · marked {fmtDate(sentence.date)}</span>}
               </footer>
             </blockquote>
@@ -342,7 +360,7 @@ export default function EditionPage() {
           <h2 id="quiz-h" className="sheet__title">
             What did you actually learn?
           </h2>
-          <p className="sheet__dek">Five questions made from your own highlights. Your best score is kept with the edition.</p>
+          <p className="sheet__dek">{numWord(b.quiz.length)} made from your own {e.mode === "titles" ? "reading list" : "highlights"}. Your best score is kept with the edition.</p>
           <Quiz e={e} />
         </section>
 

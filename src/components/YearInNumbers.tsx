@@ -28,8 +28,12 @@ export function YearInNumbers({ e }: { e: Edition }) {
     <div className="numbers">
       <dl className="numbers__bigs">
         <Big value={s.highlights} label="Passages kept" sub={e.mode === "titles" ? "books and notes" : "highlights and notes"} />
-        <Big value={s.books} label="Books" sub={s.topBook ? `most marked: ${s.topBook.book}` : undefined} />
-        <Big value={s.monthsActive} label="Months with a pen in hand" sub={s.monthsActive ? `of twelve` : "no dates given"} />
+        <Big value={s.books} label="Books" sub={s.topBook && s.topBook.count > 1 ? `most marked: ${s.topBook.book}` : undefined} />
+        {s.monthsActive > 0 ? (
+          <Big value={s.monthsActive} label="Months with a pen in hand" sub="of twelve" />
+        ) : (
+          <Big value={s.topIdeas.length} label="Ideas found" sub="across your list" />
+        )}
       </dl>
 
       {s.byMonth.length > 0 && (
@@ -63,7 +67,7 @@ export function YearInNumbers({ e }: { e: Edition }) {
                 </span>
                 <span className="ideas__n">
                   {t.count}
-                  <span className="ideas__m"> · {t.months} mo</span>
+                  {t.months > 0 && <span className="ideas__m"> · {t.months} mo</span>}
                 </span>
               </li>
             ))}
@@ -89,7 +93,7 @@ export function YearInNumbers({ e }: { e: Edition }) {
               </p>
             </div>
           )}
-          {s.topBook && (
+          {s.topBook && s.topBook.count > 1 && (
             <div className="fact">
               <p className="label">The book you marked most</p>
               <p className="fact__big fact__big--book">{s.topBook.book}</p>
@@ -112,7 +116,7 @@ export function YearInNumbers({ e }: { e: Edition }) {
         <figure className="numbers__orn">
           <Ornament kind={d.ornament} palette={d.palette} stats={s} seed={e.slug} labels title="The cover ornament with its key: ideas by month" />
           <figcaption>
-            <span className="label">The cover, with its key</span> Each mark is one idea in one month. The heavier the mark, the more passages.
+            <span className="label">The cover, with its key</span> {s.monthsActive > 0 ? "Each mark is one idea in one month. The heavier the mark, the more passages." : "Each mark is one of your ideas. With no dates given, they are spread evenly around the ring."}
           </figcaption>
         </figure>
       </div>
