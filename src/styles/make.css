@@ -91,6 +91,8 @@
   display: block;
   width: 100%;
   min-height: 15.3em;
+  field-sizing: content; /* grows with what you type, so a sample never hides its first line */
+  max-height: 60vh;
   resize: vertical;
   border: 0;
   outline: 0;

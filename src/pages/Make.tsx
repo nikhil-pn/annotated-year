@@ -101,10 +101,12 @@ export default function Make() {
   const lines = text
     .split(/\n+/)
     .map((l) => l.trim())
-    .filter((l) => l.length > 2);
+    .filter((l) => l.length > 2 && !/^"?title"?\s*,\s*"?author/i.test(l)); // a Goodreads CSV header is not a book
   const mode: InputMode = kindle ? "kindle" : looksLikeTitles(lines) ? "titles" : "paste";
-  const count = kindle ? kindle.items.length : lines.length;
-  const valid = count >= 3;
+  // A pasted paragraph counts by sentences, not just by line breaks.
+  const sentences = mode === "paste" ? text.split(/[.!?…]+[\s\n]+|\n+/).filter((x) => x.trim().length > 12).length : 0;
+  const count = kindle ? kindle.items.length : Math.max(lines.length, sentences);
+  const valid = count >= 3 || (mode === "paste" && text.trim().length >= 150);
   const closed = status ? !status.pressesOpen : false;
 
   async function readFile(file: File) {
@@ -178,8 +180,8 @@ export default function Make() {
     : count === 0
       ? "Three lines is enough"
       : mode === "titles"
-        ? `${count} ${count === 1 ? "book" : "books"}`
-        : `${count} ${count === 1 ? "line" : "lines"} of notes`;
+        ? `${count} ${count === 1 ? "book" : "books"}${count < 3 ? ` · ${count === 1 ? "two more" : "one more"} and we can print` : ""}`
+        : `${count} ${count === 1 ? "line" : "lines"} of notes${!valid ? ` · ${count === 1 ? "two more" : "one more"} and we can print` : ""}`;
 
   return (
     <div className={`make page${dragging ? " is-dragging" : ""}`}>
@@ -192,7 +194,7 @@ export default function Make() {
       </header>
 
       <form className="composer" onSubmit={submit} noValidate>
-        <div className={`composer__sheet${kindle ? " has-file" : ""}${count >= 3 ? " is-ready" : ""}`} onDragOver={(e: DragEvent) => e.preventDefault()}>
+        <div className={`composer__sheet${kindle ? " has-file" : ""}${valid ? " is-ready" : ""}`} onDragOver={(e: DragEvent) => e.preventDefault()}>
           {kindle ? (
             <div className="kfile" aria-live="polite">
               <InkSticker size={78} tilt={-8} />
@@ -240,8 +242,8 @@ export default function Make() {
                 </label>
               </div>
             )}
-            <span className={`composer__count${count >= 3 ? " is-ready" : ""}`} key={count >= 3 ? "ok" : "no"} aria-live="polite">
-              {count >= 3 && <span className="tick" aria-hidden="true" />}
+            <span className={`composer__count${valid ? " is-ready" : ""}`} key={valid ? "ok" : "no"} aria-live="polite">
+              {valid && <span className="tick" aria-hidden="true" />}
               {hint}
             </span>
           </div>
