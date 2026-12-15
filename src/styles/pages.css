@@ -530,3 +530,4 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+.howsec--film { max-width: 980px; }

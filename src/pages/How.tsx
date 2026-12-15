@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { getEdition, getStatus, type PressStatus } from "../api";
 import { Receipts } from "../components/Colophon";
 import { Cover } from "../components/Cover";
+import { Film } from "../components/Film";
 import { SQL_SNIPPETS } from "../content/sql";
 import { PALETTE } from "../lib/palettes";
 import { useDocumentTitle, useReveal } from "../lib/hooks";
@@ -56,6 +57,10 @@ export default function How() {
           its own receipts.
         </p>
       </header>
+
+      <section aria-label="The one-minute film" className="howsec howsec--film">
+        <Film />
+      </section>
 
       <section aria-labelledby="pipe-h" className="howsec">
         <h2 id="pipe-h" className="block-title">

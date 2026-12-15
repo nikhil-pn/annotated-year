@@ -423,3 +423,7 @@
     font-size: 46px;
   }
 }
+
+/* ---------------------------------------------------------------- film */
+.film-sec { padding-bottom: 88px; }
+.film-sec__body { max-width: 980px; }

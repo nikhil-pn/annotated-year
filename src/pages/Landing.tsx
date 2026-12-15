@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getCommons, getEdition, getSamples, getStatus, type PressStatus } from "../api";
 import { Cover } from "../components/Cover";
+import { Film } from "../components/Film";
 import { Ornament } from "../components/Ornament";
 import { BarsSticker, BookmarkSticker, NibSticker, PaletteSticker, StampSticker, TagSticker } from "../components/Stickers";
 import { fmtCredits, num } from "../lib/format";
@@ -77,6 +78,15 @@ export default function Landing() {
           <StampSticker className="hero__stamp" />
           <BookmarkSticker className="hero__bookmark" />
         </figure>
+      </section>
+
+      <section className="film-sec page" aria-labelledby="film-title">
+        <header className="section-head" data-reveal>
+          <h2 id="film-title">One minute, one edition</h2>
+        </header>
+        <div className="film-sec__body" data-reveal>
+          <Film />
+        </div>
       </section>
 
       <section className="samples page" aria-labelledby="samples-title">
