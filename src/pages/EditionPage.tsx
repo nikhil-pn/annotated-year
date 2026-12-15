@@ -107,7 +107,7 @@ function ChapterView({ e, ch, index, page, hl }: { e: Edition; ch: Chapter; inde
   );
 }
 
-function Actions({ e }: { e: Edition }) {
+function Actions({ e, end }: { e: Edition; end?: boolean }) {
   const [copied, setCopied] = useState(false);
   const url = typeof window !== "undefined" ? `${window.location.origin}/e/${e.slug}` : `/e/${e.slug}`;
   async function share() {
@@ -129,9 +129,15 @@ function Actions({ e }: { e: Edition }) {
       <button type="button" className="btn btn--small" onClick={share}>
         {copied ? "Link copied" : "Share this edition"}
       </button>
-      <button type="button" className="btn btn--small btn--ghost" onClick={() => window.print()}>
-        Print this annual
-      </button>
+      {end ? (
+        <button type="button" className="btn btn--small btn--ghost" onClick={() => window.print()}>
+          Print this annual
+        </button>
+      ) : (
+        <Link to={`/e/${e.slug}/receipt`} className="btn btn--small btn--ghost">
+          Your year as a receipt
+        </Link>
+      )}
       <Link to="/make" className="btn btn--small btn--accent">
         Make your own <span className="arrow" aria-hidden="true">→</span>
       </Link>
@@ -383,7 +389,7 @@ export default function EditionPage() {
             ❦
           </span>
           <p className="edition__end-line">That was {e.readerName}'s year. Yours will look nothing like it.</p>
-          <Actions e={e} />
+          <Actions e={e} end />
         </div>
       </div>
     </article>

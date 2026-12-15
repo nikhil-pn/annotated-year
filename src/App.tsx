@@ -6,6 +6,7 @@ import Landing from "./pages/Landing";
 const Make = lazy(() => import("./pages/Make"));
 const Press = lazy(() => import("./pages/Press"));
 const EditionPage = lazy(() => import("./pages/EditionPage"));
+const Receipt = lazy(() => import("./pages/Receipt"));
 const Commons = lazy(() => import("./pages/Commons"));
 const How = lazy(() => import("./pages/How"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -39,6 +40,7 @@ export default function App() {
             <Route path="/make" element={<Make />} />
             <Route path="/press/:slug" element={<Press />} />
             <Route path="/e/:slug" element={<EditionPage />} />
+            <Route path="/e/:slug/receipt" element={<Receipt />} />
             <Route path="/commons" element={<Commons />} />
             <Route path="/how" element={<How />} />
             <Route path="*" element={<NotFound />} />

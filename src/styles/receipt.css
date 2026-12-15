@@ -1,0 +1,214 @@
+/* The year as a till receipt. Thermal paper, a torn bottom edge, and a printer that ticks it out. */
+.rc-page {
+  overflow-x: clip;
+  display: grid;
+  justify-items: center;
+  padding: 48px 16px 72px;
+  min-height: calc(100svh - 64px);
+}
+
+.rc-slot {
+  width: min(430px, calc(100vw - 28px));
+  height: 16px;
+  border-radius: 10px;
+  background: linear-gradient(#2a2622, #121110);
+  box-shadow: 0 2px 0 rgba(255, 255, 255, 0.35) inset, 0 6px 14px -6px rgba(0, 0, 0, 0.5);
+  position: relative;
+  z-index: 2;
+}
+
+/* The paper feeds out of the slot: everything above the slot is clipped, so the receipt's top comes out first. */
+.rc-feed {
+  overflow: hidden;
+  margin-top: -8px;
+  padding: 0 min(34px, 4vw) 44px;
+  max-width: 100%;
+}
+.rc-paper {
+  --roll: #fcfbf7;
+  width: min(380px, calc(100vw - 56px));
+  padding: 30px clamp(16px, 5vw, 24px) 42px;
+  background:
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.012) 0 2px, transparent 2px 5px),
+    var(--roll);
+  color: #262321;
+  font: 500 12.5px/1.5 var(--mono);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  filter: drop-shadow(0 18px 22px rgba(40, 30, 20, 0.16));
+  /* torn bottom edge */
+  -webkit-mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 9px repeat-x;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 9px repeat-x;
+  animation: rc-print 2.6s steps(30, end) 0.25s both;
+}
+@keyframes rc-print {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.rc-head {
+  text-align: center;
+}
+.rc-head p {
+  margin: 0;
+}
+.rc-shop {
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0.16em;
+  margin-bottom: 4px !important;
+}
+.rc-small {
+  font-size: 11px;
+  color: #5b554e;
+}
+.rc-center {
+  text-align: center;
+  margin: 0;
+}
+.rc-right {
+  text-align: right;
+  margin: 2px 0 0;
+}
+.rc-label {
+  margin: 0 0 6px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.rc-rule {
+  border-top: 1px dashed #8d857b;
+  margin: 12px 0;
+}
+.rc-rule--heavy {
+  border-top: 3px double #3a3530;
+}
+
+.rc-cols {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.rc-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.rc-items li {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+}
+.rc-item__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rc-item__by {
+  display: block;
+  font-size: 10.5px;
+  text-transform: none;
+  color: #6a635b;
+}
+.rc-item__n {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.rc-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 2px 0;
+}
+.rc-row__l {
+  min-width: 0;
+}
+.rc-row__dots {
+  flex: 1 1 12px;
+  border-bottom: 1px dotted #a39b90;
+  transform: translateY(-4px);
+}
+.rc-row__r {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.rc-row--strong {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.rc-quote {
+  margin: 0;
+  text-transform: none;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.rc-barcode {
+  display: block;
+  width: 220px;
+  height: 44px;
+  margin: 14px auto 4px;
+  color: #1f1c1a;
+}
+.rc-thanks {
+  margin-top: 14px !important;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.rc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 30px;
+  opacity: 0;
+  animation: rc-fade 0.5s ease 2.9s forwards;
+}
+@keyframes rc-fade {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rc-paper {
+    animation: none;
+  }
+  .rc-actions {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+@media print {
+  .rc-page {
+    padding: 0;
+    min-height: 0;
+  }
+  .rc-slot {
+    display: none;
+  }
+  .rc-feed {
+    overflow: visible;
+    padding: 0;
+  }
+  .rc-paper {
+    animation: none;
+    filter: none;
+    margin: 0 auto;
+  }
+}
