@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useLocation, useParams } from "react-router-dom";
-import { ApiError, getEdition } from "../api";
+import { ApiError, getEdition, getNeighbor } from "../api";
 import { Colophon } from "../components/Colophon";
 import { Cover, issueNumber } from "../components/Cover";
 import { EditionBook } from "../components/EditionBook";
@@ -9,7 +9,7 @@ import { YearInNumbers } from "../components/YearInNumbers";
 import { cap, fmtDate, modelLabel, noWidow, roman, smart } from "../lib/format";
 import { useAsync, useDocumentTitle, useReveal } from "../lib/hooks";
 import { paletteVars } from "../lib/palettes";
-import type { Chapter, Edition, HighlightOut } from "../shared/types";
+import type { Chapter, Edition, HighlightOut, Neighbor } from "../shared/types";
 import "../styles/edition.css";
 import "../styles/print.css";
 
@@ -139,6 +139,34 @@ function Actions({ e }: { e: Edition }) {
   );
 }
 
+function NearestReader({ slug }: { slug: string }) {
+  const [n, setN] = useState<Neighbor | null>(null);
+  useEffect(() => {
+    let live = true;
+    setN(null);
+    getNeighbor(slug).then((r) => live && setN(r));
+    return () => {
+      live = false;
+    };
+  }, [slug]);
+  if (!n) return null;
+  const why = n.example
+    ? <>you both underlined <q>{smart(truncate(n.example.text, 90))}</q></>
+    : n.sharedBooks > 0
+      ? <>{n.sharedBooks} {n.sharedBooks === 1 ? "book" : "books"} in common{n.sharedIdeas.length ? `, and ${n.sharedIdeas.slice(0, 3).join(", ")}` : ""}</>
+      : <>you share {n.sharedIdeas.slice(0, 3).join(", ")}</>;
+  return (
+    <Link to={`/e/${n.slug}`} className="neighbor no-print" aria-label={`Your nearest reader: ${n.readerName}`}>
+      <span className="neighbor__label">Nearest reader in the Commons</span>
+      <span className="neighbor__name">
+        {n.readerName}
+        <span className="neighbor__pct">{n.similarity}% alike</span>
+      </span>
+      <span className="neighbor__why">{why}</span>
+    </Link>
+  );
+}
+
 export default function EditionPage() {
   const { slug = "" } = useParams();
   const { data: e, error, loading } = useAsync(() => getEdition(slug), slug);
@@ -221,6 +249,7 @@ export default function EditionPage() {
           </p>
           <p className="edition__side-dek">{b.dek}</p>
           <Actions e={e} />
+          <NearestReader slug={e.slug} />
           <p className="edition__side-meta label">
             Edited by {editor ? modelLabel(editor.model) : "the editor-in-chief"} · {e.stats.highlights} passages · {b.chapters.length} chapters
           </p>

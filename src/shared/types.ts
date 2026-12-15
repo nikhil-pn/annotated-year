@@ -146,3 +146,15 @@ export interface CommonsData {
   topBooks: { book: string; author: string | null; readers: number }[];
   recent: { slug: string; readerName: string; title: string; issueName: string; palette: string }[];
 }
+
+/** The Commons edition closest to this one (pure SQL, see netlify/functions/neighbor.mts). */
+export interface Neighbor {
+  slug: string;
+  readerName: string;
+  title: string | null;
+  similarity: number; // idea overlap, Jaccard %
+  sharedIdeas: string[];
+  sharedBooks: number;
+  sharedPassages: number;
+  example: { text: string; book: string } | null;
+}

@@ -1,4 +1,4 @@
-import type { CommonsData, CreateEditionRequest, Edition } from "./shared/types";
+import type { CommonsData, CreateEditionRequest, Edition, Neighbor } from "./shared/types";
 
 export interface PressStatus {
   pressesOpen: boolean;
@@ -72,6 +72,16 @@ export function getEdition(slug: string): Promise<Edition> {
       return e;
     },
   );
+}
+
+export async function getNeighbor(slug: string): Promise<Neighbor | null> {
+  if (isMock()) return null;
+  try {
+    const r = await request<{ neighbor: Neighbor | null }>(`/api/editions/${encodeURIComponent(slug)}/neighbor`);
+    return r.neighbor;
+  } catch {
+    return null;
+  }
 }
 
 export function createEdition(body: CreateEditionRequest): Promise<{ slug: string }> {
