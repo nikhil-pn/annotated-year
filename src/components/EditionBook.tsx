@@ -95,7 +95,7 @@ function Letter({ e }: { e: Edition }) {
       <p style={{ margin: "auto 0 6cqi", fontStyle: "italic", fontSize: "3.4cqi" }}>The Editors</p>
       <div style={folio}>
         <span>The Annotated Year</span>
-        <span>3</span>
+        <span>4</span>
       </div>
     </div>
   );
@@ -115,7 +115,7 @@ function ChapterOne({ e }: { e: Edition }) {
       ))}
       <div style={folio}>
         <span>{e.body!.design.issueName}</span>
-        <span>6</span>
+        <span>5</span>
       </div>
     </div>
   );
@@ -136,6 +136,8 @@ export function EditionBook({ e, autoPlay }: { e: Edition; autoPlay: boolean }) 
       backs={[<Letter key="l" e={e} />]}
       labels={["The cover", "Contents", "Chapter one"]}
       autoPlay={autoPlay}
+      startDelay={2600}
+      dwell={2600}
     />
   );
 }

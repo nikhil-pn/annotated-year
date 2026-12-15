@@ -409,6 +409,26 @@ export function BookFlip({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoPlay, tookOver, index, N, startDelay, dwell]);
 
+  /* Arrow keys work as soon as the page loads, while nothing else has focus and the book is on screen. */
+  useEffect(() => {
+    function onWinKey(ev: KeyboardEvent) {
+      if (ev.metaKey || ev.ctrlKey || ev.altKey || ev.defaultPrevented) return;
+      if (ev.key !== "ArrowRight" && ev.key !== "ArrowLeft") return;
+      const active = document.activeElement;
+      if (active && active !== document.body && active !== document.documentElement) return;
+      const el = rootRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      if (r.bottom < 80 || r.top > window.innerHeight - 80) return;
+      ev.preventDefault();
+      goTo(targetRef.current + (ev.key === "ArrowRight" ? 1 : -1), true);
+    }
+    window.addEventListener("keydown", onWinKey);
+    return () => window.removeEventListener("keydown", onWinKey);
+    // goTo only reads refs
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const doneRef = useRef(false);
   const firstRef = useRef(true);
   useEffect(() => {
