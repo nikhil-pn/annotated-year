@@ -269,7 +269,7 @@
 .cover--grid .cover__mast { grid-area: mast; }
 .cover--grid .cover__masthead { font-size: 12.2cqi; padding-bottom: 2cqi; border-bottom: max(1px, 0.25cqi) solid currentColor; }
 .cover--grid .cover__title { grid-area: title; padding: 4cqi 4cqi 3cqi 0; border-right: max(1px, 0.25cqi) solid currentColor; align-self: stretch; }
-.cover--grid .cover__headline { font-size: 8cqi; hyphens: auto; overflow-wrap: break-word; }
+.cover--grid .cover__headline { font-size: 6.6cqi; hyphens: manual; overflow-wrap: normal; word-break: normal; }
 .cover--grid .cover__art { grid-area: art; padding: 3cqi 0 3cqi 4cqi; background: color-mix(in srgb, var(--accent) 7%, transparent); }
 .cover--grid .cover__lines { grid-area: lines; padding: 3cqi 4cqi 3cqi 0; border-right: max(1px, 0.25cqi) solid currentColor; justify-content: flex-end; }
 .cover--grid .cover__foot { grid-area: foot; }
@@ -368,6 +368,13 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   fill: currentColor;
+}
+/* on the light key page, a paper-coloured halo keeps labels legible where they cross the ring marks */
+.numbers__orn .orn-label {
+  paint-order: stroke;
+  stroke: var(--cover-paper, var(--paper));
+  stroke-width: 5px;
+  stroke-linejoin: round;
 }
 
 /* ---------------------------------------------------------------- typographic card (list views) */

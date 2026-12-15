@@ -479,3 +479,8 @@ button {
     scroll-behavior: auto !important;
   }
 }
+
+/* The main call to action keeps the house red, whatever palette an edition uses. */
+.btn--brand {
+  --btn-bg: #a8321d;
+}
