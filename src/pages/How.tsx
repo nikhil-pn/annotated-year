@@ -28,7 +28,8 @@ const PRIMITIVES = [
 const GUARDS = [
   ["Credit kill-switch", "The press keeps a running total of credits spent this month. Near the free plan's limit it closes new editions and says so; the samples stay open."],
   ["Daily Sonnet budget", "After a fixed number of full editions a day, the editor's desk falls back to Claude Haiku 5.5 and prints a pocket edition. The colophon says which model it got."],
-  ["Per-reader rate limit", "A few editions per hour per address. Enough to try twice, not enough to run up a bill."],
+  ["No racing the budget", "The editor's model is fixed the moment an edition is admitted, and every edition still on the press reserves its worst-case credits. Twenty editions started in the same second can't all slip under the cap."],
+  ["Per-reader and site-wide limits", "A few editions per hour per address (IPv6 counted per /64), and a ceiling for the whole site per hour. Enough to try twice, not enough to run up a bill."],
   ["Shared tag cache", "A passage is tagged once, ever. When a second reader highlights the same sentence, the copy desk reads the tags from Postgres for nothing."],
   ["Hard caps", "At most a few hundred passages per edition, a representative set picked in SQL. No call runs longer than a minute."],
 ];

@@ -55,4 +55,33 @@ HAVING count(DISTINCT e.id) > 1
 ORDER BY readers DESC, length(p.text)
 LIMIT 8;`,
   },
+  {
+    id: "nearest",
+    title: "Your nearest reader",
+    note: "Every Commons edition is scored against yours: a shared underline counts five, a shared book two, a shared idea one. No model is asked who is like you. (Abridged from netlify/functions/neighbor.mts.)",
+    sql: `WITH mine AS (
+  SELECT DISTINCT eh.passage_hash, eh.kind, lower(p.book) AS book, p.ideas
+  FROM edition_highlights eh JOIN passages p ON p.hash = eh.passage_hash
+  WHERE eh.edition_id = $1
+),
+theirs AS (
+  SELECT e.id, e.slug, eh.passage_hash, eh.kind, lower(p.book) AS book, p.ideas
+  FROM editions e
+  JOIN edition_highlights eh ON eh.edition_id = e.id
+  JOIN passages p ON p.hash = eh.passage_hash
+  WHERE e.in_commons AND e.stage = 'done' AND e.id <> $1
+)
+SELECT t.slug,
+  count(DISTINCT t.passage_hash) FILTER (WHERE t.kind <> 'title' AND t.passage_hash IN
+    (SELECT passage_hash FROM mine WHERE kind <> 'title')) AS shared_passages,
+  count(DISTINCT t.book) FILTER (WHERE t.book IN (SELECT book FROM mine)) AS shared_books,
+  count(DISTINCT i) FILTER (WHERE i IN (SELECT unnest(ideas) FROM mine)) AS shared_ideas
+FROM theirs t LEFT JOIN LATERAL unnest(t.ideas) AS i ON true
+GROUP BY t.slug
+ORDER BY 5 * count(DISTINCT t.passage_hash) FILTER (WHERE t.kind <> 'title' AND t.passage_hash IN
+           (SELECT passage_hash FROM mine WHERE kind <> 'title'))
+       + 2 * count(DISTINCT t.book) FILTER (WHERE t.book IN (SELECT book FROM mine))
+       + count(DISTINCT i) FILTER (WHERE i IN (SELECT unnest(ideas) FROM mine)) DESC
+LIMIT 1;`,
+  },
 ];
