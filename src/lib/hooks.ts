@@ -33,7 +33,12 @@ export function useReveal(deps: unknown[] = []) {
       { rootMargin: "0px 0px -8% 0px", threshold: 0.05 },
     );
     els.forEach((e) => io.observe(e));
-    return () => io.disconnect();
+    // Never leave content hidden: screenshot tools, print and fast scrollers see it all after a moment.
+    const t = window.setTimeout(() => els.forEach((e) => e.classList.add("is-in")), 1800);
+    return () => {
+      io.disconnect();
+      clearTimeout(t);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 }

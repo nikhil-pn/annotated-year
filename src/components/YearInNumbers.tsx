@@ -95,7 +95,7 @@ export function YearInNumbers({ e }: { e: Edition }) {
               <p className="fact__big fact__big--book">{s.topBook.book}</p>
               <p className="fact__sub">
                 {s.topBook.author ? `${s.topBook.author}, ` : ""}
-                {s.topBook.count} passages
+                {s.topBook.count} {s.topBook.count === 1 ? "passage" : "passages"}
               </p>
             </div>
           )}
