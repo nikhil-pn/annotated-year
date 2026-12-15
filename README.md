@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/favicon.svg" width="72" alt="The Annotated Year logo: an italic A over a rule" />
+<img src="public/favicon.svg" width="72" alt="The Annotated Year logo: an open book with one line underlined in red" />
 
 # The Annotated Year
 
@@ -9,7 +9,7 @@
 Paste your year of reading and get back a one-off print annual about you as a reader.<br />
 Every number is counted in Postgres. The writing goes through Netlify AI Gateway.
 
-**[Open the app](https://annotated-year.netlify.app)** · [Make your own edition](https://annotated-year.netlify.app/make) · [A sample edition](https://annotated-year.netlify.app/e/the-stoic) · [How it's made](https://annotated-year.netlify.app/how) · [The Commons](https://annotated-year.netlify.app/commons)
+**[Open the app](https://annotated-year.netlify.app)** · [Watch the 1-minute film](https://youtu.be/xhjtOYxJJz4) · [Make your own edition](https://annotated-year.netlify.app/make) · [A sample edition](https://annotated-year.netlify.app/e/the-stoic) · [How it's made](https://annotated-year.netlify.app/how) · [The Commons](https://annotated-year.netlify.app/commons)
 
 [![Live on Netlify](https://img.shields.io/badge/Netlify-live-00C7B7)](https://annotated-year.netlify.app)
 [![Netlify Unwrapped 2026](https://img.shields.io/badge/Netlify%20Unwrapped%202026-Week%202-0f172a)](#hackathon-notes)
@@ -22,6 +22,12 @@ Every number is counted in Postgres. The writing goes through Netlify AI Gateway
 ![The Annotated Year: a reader's year of reading set as a print annual](docs/images/hero.jpg)
 
 <p align="center">
+<a href="https://youtu.be/xhjtOYxJJz4"><img src="docs/images/film-poster.jpg" width="720" alt="Play the one-minute film: an edition printed live on the production site in 18 seconds" /></a><br />
+<sub><b><a href="https://youtu.be/xhjtOYxJJz4">Watch the 1-minute film</a></b> · one edition printed live on production in 18 seconds, then the book, the numbers, the receipt and the nearest reader</sub>
+</p>
+
+<p align="center">
+<a href="https://youtu.be/xhjtOYxJJz4">Film</a> ·
 <a href="#the-annotated-year-in-30-seconds">In 30 seconds</a> ·
 <a href="#how-it-works">How it works</a> ·
 <a href="#try-it">Try it</a> ·
