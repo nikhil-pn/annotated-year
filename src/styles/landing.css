@@ -271,7 +271,17 @@
 }
 @media (max-width: 520px) {
   .desks__row {
-    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .desk {
+    padding: 18px 16px 16px;
+  }
+  .desk__name {
+    font-size: 19px;
+    margin-top: 10px !important;
+  }
+  .desk__what {
+    font-size: 14.5px;
   }
 }
 

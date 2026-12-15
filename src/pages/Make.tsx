@@ -41,7 +41,7 @@ export default function Make() {
   useDocumentTitle("Make my edition · The Annotated Year");
   const navigate = useNavigate();
   const ids = useId();
-  const draft = useRef(readDraft()).current;
+  const [draft] = useState(readDraft);
   const area = useRef<HTMLTextAreaElement>(null);
   const typing = useRef<number | null>(null);
 

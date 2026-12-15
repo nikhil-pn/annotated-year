@@ -73,15 +73,6 @@
     box-shadow 0.3s var(--ease-out),
     transform 0.3s var(--ease-out);
 }
-/* ruled lines, like a notebook page */
-.composer__sheet::before {
-  content: "";
-  position: absolute;
-  inset: 22px 28px 64px;
-  pointer-events: none;
-  background: repeating-linear-gradient(to bottom, transparent 0 calc(1.7em - 1px), rgba(168, 50, 29, 0.09) calc(1.7em - 1px) 1.7em);
-  font-size: 18px;
-}
 .composer__sheet:focus-within {
   box-shadow:
     0 0 0 1.5px var(--ink),
@@ -110,6 +101,12 @@
   line-height: 1.7;
   color: var(--ink);
   caret-color: var(--accent);
+  /* ruled lines, like a notebook page; they scroll with the text */
+  background-image: linear-gradient(to bottom, transparent calc(1.7em - 1px), rgba(168, 50, 29, 0.1) calc(1.7em - 1px));
+  background-size: 100% 1.7em;
+  background-origin: content-box;
+  background-clip: content-box;
+  background-attachment: local;
 }
 .composer__area::placeholder {
   color: var(--ink-3);
@@ -445,9 +442,9 @@
   .composer__go {
     width: 100%;
   }
-  .composer__area,
-  .composer__sheet::before {
+  .composer__area {
     font-size: 16.5px;
+    padding: 18px 20px 8px;
   }
 }
 
