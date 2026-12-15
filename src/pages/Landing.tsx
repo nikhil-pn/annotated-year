@@ -176,10 +176,12 @@ export default function Landing() {
                 <dt className="label">already tagged by another reader</dt>
                 <dd>{num(commons.cacheHits)}</dd>
               </div>
-              <div>
-                <dt className="label">credits saved by the shared cache</dt>
-                <dd>{commons.creditsSaved.toFixed(1)}</dd>
-              </div>
+              {commons.creditsSaved >= 1 && (
+                <div>
+                  <dt className="label">credits saved by the shared cache</dt>
+                  <dd>{commons.creditsSaved.toFixed(1)}</dd>
+                </div>
+              )}
             </dl>
             {commons.sharedPassages[0] && (
               <blockquote className="teaser__quote">

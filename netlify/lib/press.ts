@@ -63,7 +63,7 @@ async function copyDesk(editionId: string): Promise<{ tagged: number; cacheHits:
   if (cacheHits > 0) {
     // What these passages would have cost to tag again: ~90 tokens in, ~30 out each on the copy model.
     const saved = credits(MODELS.copy, 90 * cacheHits, 30 * cacheHits);
-    await logReceipt(editionId, { desk: "copy", provider: "cache", model: "shared tag cache", inputTokens: 0, outputTokens: 0, credits: 0, ms: 0, note: `${cacheHits} passages already tagged by earlier readers` }, cacheHits, saved);
+    await logReceipt(editionId, { desk: "copy", provider: "cache", model: "shared tag cache", inputTokens: 0, outputTokens: 0, credits: 0, ms: 0, note: `${cacheHits} ${cacheHits === 1 ? "passage" : "passages"} already tagged by earlier readers` }, cacheHits, saved);
   }
   let done = 0;
   await setStage(editionId, "tagging", { done, total: todo.length, cacheHits });

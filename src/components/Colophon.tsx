@@ -64,7 +64,7 @@ export function Colophon({ e }: { e: Edition }) {
       <div className="colophon__prose">
         <p>
           This edition was made from {s.highlights} passages across {s.books} books. The copy desk ({copy[0] ? modelLabel(copy[0].model) : "a small model"}, via Netlify AI
-          Gateway) tagged each passage with ideas from a fixed vocabulary; {s.cacheHits ? `${s.cacheHits} were already in the shared tag cache, so they cost nothing; ` : ""}
+          Gateway) tagged each passage with ideas from a fixed vocabulary; {s.cacheHits ? `${s.cacheHits} ${s.cacheHits === 1 ? "was" : "were"} already in the shared tag cache, so ${s.cacheHits === 1 ? "it" : "they"} cost nothing; ` : ""}
           the statistics desk counted the year in Postgres on Netlify Database; and the editor-in-chief ({editor ? modelLabel(editor.model) : "Claude"}) wrote the words and
           the design brief in a single call.
           {pocket && " Tonight's Sonnet budget had run out, so the press printed a pocket edition with Haiku and said so here."}

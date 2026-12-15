@@ -56,7 +56,7 @@ export default function Commons() {
         <Count value={c.readers} label="Readers" />
         <Count value={c.highlights} label="Passages on the shelf" />
         <Count value={c.cacheHits} label="Tags served from the cache" />
-        <Count value={c.creditsSaved} label="Credits saved" decimals={1} />
+        {c.creditsSaved >= 1 && <Count value={c.creditsSaved} label="Credits saved" decimals={1} />}
       </dl>
 
       <div className="commons__grid">
