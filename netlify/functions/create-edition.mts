@@ -1,7 +1,7 @@
 import type { Config, Context } from "@netlify/functions";
 import { sql, ipHash, inputHash } from "../lib/db";
 import { insertHighlights } from "../lib/press";
-import { pressStatus, readerEditionsLastHour, EDITIONS_PER_READER_PER_HOUR } from "../lib/guards";
+import { pressStatus, readerEditionsLastHour, siteEditionsLastHour, EDITIONS_PER_READER_PER_HOUR, SITE_EDITIONS_PER_HOUR } from "../lib/guards";
 import { json, fail } from "../lib/http";
 import type { CreateEditionRequest, HighlightIn } from "../../src/shared/types";
 
@@ -9,13 +9,17 @@ const MAX_ITEMS = 400, MAX_ITEM_CHARS = 2000, MAX_PASTE = 30000;
 
 function slugify(name: string) {
   const base = name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) || "reader";
-  return `${base}-${crypto.randomUUID().slice(0, 6)}`;
+  return `${base}-${crypto.randomUUID().replace(/-/g, "").slice(0, 10)}`;
 }
 
 export default async (req: Request, context: Context) => {
   if (req.method !== "POST") return fail(405, "POST only");
+  // Only this site's own page may start an edition: no cross-site form posts riding visitors' IPs (attack suite C3/C4).
+  if (!(req.headers.get("content-type") ?? "").toLowerCase().includes("application/json")) return fail(415, "Send JSON.");
+  if (req.headers.get("sec-fetch-site") === "cross-site") return fail(403, "Editions are made on annotated-year.netlify.app.");
   let body: CreateEditionRequest;
   try { body = await req.json(); } catch { return fail(400, "That wasn't valid JSON."); }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return fail(400, "That wasn't an edition request.");
 
   const mode = body.mode;
   if (!["titles", "paste", "kindle"].includes(mode)) return fail(400, "Unknown input mode.");
@@ -23,7 +27,7 @@ export default async (req: Request, context: Context) => {
   const seed = Boolean(process.env.SEED_TOKEN) && req.headers.get("x-seed-token") === process.env.SEED_TOKEN;
   const seedSlug = seed ? String((body as { slug?: string }).slug ?? "").replace(/[^a-z0-9-]/g, "").slice(0, 40) : "";
   const readerName = String(body.readerName ?? "").replace(/\s+/g, " ").trim().slice(0, 40) || "A Reader";
-  const inCommons = Boolean(body.inCommons);
+  const inCommons = body.inCommons === true; // the string "false" is not consent
 
   let items: HighlightIn[] = [];
   let raw: string | null = null;
@@ -57,12 +61,14 @@ export default async (req: Request, context: Context) => {
   const ip = ipHash(context.ip || req.headers.get("x-nf-client-connection-ip") || "unknown");
   if (!seed && (await readerEditionsLastHour(ip)) >= EDITIONS_PER_READER_PER_HOUR)
     return fail(429, "You've printed a few editions this hour. The presses need a breather: try again later.");
+  if (!seed && (await siteEditionsLastHour()) >= SITE_EDITIONS_PER_HOUR)
+    return fail(429, "The presses are busy this hour. Every edition already printed is still here to read: try again soon.");
 
   const slug = seedSlug || slugify(readerName);
   if (seedSlug) await sql`DELETE FROM editions WHERE slug = ${seedSlug} AND is_sample`; // reprint a sample
   const [ed] = await sql<{ id: string }>`
-    INSERT INTO editions (slug, reader_name, mode, is_sample, in_commons, stage, raw_input, input_hash, ip_hash)
-    VALUES (${slug}, ${readerName}, ${mode}, ${seed}, ${inCommons || seed}, 'queued', ${raw}, ${seed ? null : ih}, ${ip}) RETURNING id`;
+    INSERT INTO editions (slug, reader_name, mode, is_sample, in_commons, stage, raw_input, input_hash, ip_hash, editor_model)
+    VALUES (${slug}, ${readerName}, ${mode}, ${seed}, ${inCommons || seed}, 'queued', ${raw}, ${seed ? null : ih}, ${ip}, ${seed ? null : status.editorModel}) RETURNING id`;
   if (mode !== "paste") await insertHighlights(ed.id, mode, items);
 
   // Hand the job to the background press (15-minute budget). It returns 202 immediately.
