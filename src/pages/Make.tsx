@@ -376,7 +376,8 @@ export default function Make() {
 }
 
 function splitAuthor(s: string): { book: string; author?: string } {
-  const m = s.match(/^(.+?)(?:\s*,\s*|\s+by\s+|\s+[—–-]\s+)(.+)$/i);
+  // Split on the LAST separator, so "Thinking, Fast and Slow, Daniel Kahneman" keeps its whole title.
+  const m = s.match(/^(.+)(?:\s*,\s*|\s+by\s+|\s+[—–-]\s+)(.+?)$/i);
   if (m && m[2].split(" ").length <= 5) return { book: m[1].trim(), author: m[2].trim() };
   return { book: s };
 }
