@@ -10,7 +10,7 @@
 }
 .colophon__retained {
   font-family: var(--display);
-  font-style: italic;
+  font-style: normal;
   font-size: 1.3em;
   color: var(--accent);
 }
@@ -54,7 +54,7 @@
 .receipts__note {
   white-space: normal !important;
   color: var(--ink-2);
-  font-style: italic;
+  font-style: normal;
   font-family: var(--serif);
   font-size: 14px;
   min-width: 16em;

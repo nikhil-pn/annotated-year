@@ -95,7 +95,7 @@ h3,
 h4 {
   font-family: var(--display);
   font-weight: 400;
-  font-variation-settings: "SOFT" 30, "WONK" 0;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
   line-height: 1.04;
   letter-spacing: -0.012em;
   margin: 0;
@@ -156,7 +156,7 @@ button {
 
 .display-xl {
   font-size: clamp(44px, 7.4vw, 112px);
-  font-variation-settings: "SOFT" 100, "WONK" 1;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
   letter-spacing: -0.025em;
   line-height: 0.94;
 }
@@ -217,13 +217,21 @@ button {
 .wordmark {
   font-family: var(--display);
   font-size: 21px;
-  font-variation-settings: "SOFT" 100, "WONK" 1;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
   letter-spacing: -0.01em;
   text-decoration: none;
   white-space: nowrap;
   display: flex;
-  align-items: baseline;
-  gap: 0.35em;
+  align-items: center;
+  gap: 0.45em;
+}
+.wordmark__logo {
+  flex: none;
+  color: var(--ink);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.wordmark:hover .wordmark__logo {
+  transform: rotate(-6deg) scale(1.06);
 }
 .wordmark em {
   color: var(--accent);
@@ -385,7 +393,7 @@ button {
 .site-footer__big {
   font-family: var(--display);
   font-size: clamp(24px, 2.6vw, 34px);
-  font-variation-settings: "SOFT" 100, "WONK" 1;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
   line-height: 1.1;
   max-width: 17em;
   margin: 0;
@@ -483,4 +491,9 @@ button {
 /* The main call to action keeps the house red, whatever palette an edition uses. */
 .btn--brand {
   --btn-bg: #a8321d;
+}
+
+/* Type rule: italics are kept for book titles and quotations only. Emphasis inside headings and the wordmark is colour, upright. */
+:is(h1, h2, h3, .wordmark, .cover__masthead, .covercard__mast) em {
+  font-style: normal;
 }

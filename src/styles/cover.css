@@ -75,15 +75,15 @@
   margin: 0;
   font-family: var(--display);
   font-weight: 300;
-  font-size: 12.6cqi;
+  font-size: 10.6cqi;
   line-height: 0.9;
   letter-spacing: -0.035em;
-  font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1;
+  font-variation-settings: "opsz" 48, "SOFT" 0, "WONK" 0;
   white-space: nowrap;
   padding-top: 1.8cqi;
 }
 .cover__masthead em {
-  font-style: italic;
+  font-style: normal;
   font-weight: 400;
   color: var(--accent);
 }
@@ -111,17 +111,17 @@
 .cover__headline {
   margin: 0;
   font-family: var(--display);
-  font-weight: 500;
+  font-weight: 400;
   font-size: 9.6cqi;
   line-height: 0.92;
   letter-spacing: -0.03em;
-  font-variation-settings: "opsz" 144, "SOFT" 60, "WONK" 1;
+  font-variation-settings: "opsz" 48, "SOFT" 0, "WONK" 0;
   text-wrap: balance;
 }
 .cover__dek {
   margin: 1.8cqi 0 0;
   font-family: var(--serif);
-  font-style: italic;
+  font-style: normal;
   font-size: 2.55cqi;
   line-height: 1.32;
   max-width: 40em;
@@ -138,7 +138,7 @@
   font-family: var(--display);
   font-size: 2.85cqi;
   line-height: 1.12;
-  font-variation-settings: "opsz" 24, "SOFT" 100;
+  font-variation-settings: "opsz" 24, "SOFT" 0;
 }
 .cover__lines li {
   display: grid;
@@ -170,7 +170,7 @@
   text-transform: none;
   letter-spacing: 0;
   font-size: 3.1cqi;
-  font-style: italic;
+  font-style: normal;
   line-height: 1.1;
 }
 .cover__from {
@@ -267,9 +267,9 @@
     "foot foot";
 }
 .cover--grid .cover__mast { grid-area: mast; }
-.cover--grid .cover__masthead { font-size: 12.2cqi; padding-bottom: 2cqi; border-bottom: max(1px, 0.25cqi) solid currentColor; }
+.cover--grid .cover__masthead { font-size: 10.3cqi; padding-bottom: 2cqi; border-bottom: max(1px, 0.25cqi) solid currentColor; }
 .cover--grid .cover__title { grid-area: title; padding: 4cqi 4cqi 3cqi 0; border-right: max(1px, 0.25cqi) solid currentColor; align-self: stretch; }
-.cover--grid .cover__headline { font-size: 6.6cqi; hyphens: manual; overflow-wrap: normal; word-break: normal; }
+.cover--grid .cover__headline { font-size: 5.8cqi; hyphens: manual; overflow-wrap: normal; word-break: normal; }
 .cover--grid .cover__art { grid-area: art; padding: 3cqi 0 3cqi 4cqi; background: color-mix(in srgb, var(--accent) 7%, transparent); }
 .cover--grid .cover__lines { grid-area: lines; padding: 3cqi 4cqi 3cqi 0; border-right: max(1px, 0.25cqi) solid currentColor; justify-content: flex-end; }
 .cover--grid .cover__foot { grid-area: foot; }
@@ -402,10 +402,10 @@
   margin: 0;
   font-family: var(--display);
   font-weight: 300;
-  font-size: 11.4cqi;
+  font-size: 9.6cqi;
   letter-spacing: -0.03em;
   white-space: nowrap;
-  font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1;
+  font-variation-settings: "opsz" 48, "SOFT" 0, "WONK" 0;
   border-bottom: 1px solid currentColor;
   padding-bottom: 2cqi;
 }
@@ -444,13 +444,13 @@
   font-size: 10.5cqi;
   line-height: 0.95;
   letter-spacing: -0.025em;
-  font-variation-settings: "opsz" 144, "SOFT" 60, "WONK" 1;
+  font-variation-settings: "opsz" 48, "SOFT" 0, "WONK" 0;
 }
 .covercard__reader {
   margin: 4cqi 0 0;
   padding-top: 2.4cqi;
   border-top: 1px solid currentColor;
   font-family: var(--display);
-  font-style: italic;
+  font-style: normal;
   font-size: 5.4cqi;
 }

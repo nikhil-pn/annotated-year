@@ -16,7 +16,7 @@
   font-size: clamp(40px, 6.4vw, 80px);
   line-height: 0.98;
   letter-spacing: -0.025em;
-  font-variation-settings: "SOFT" 100, "WONK" 0, "opsz" 144;
+  font-variation-settings: "SOFT" 0, "WONK" 0, "opsz" 48;
   margin: 0;
   animation: rise 0.8s var(--ease-out) both;
 }
