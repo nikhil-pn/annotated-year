@@ -118,7 +118,7 @@ The site runs on Netlify's free credit plan, so the press protects it. Every gua
 
   **You see** (on 15 December 2026) a `copy` row from the shared cache at 0 credits, with the note "46 passages already tagged by earlier readers", and an `editor` row of about 4.9 credits, which is about $0.03 at 180 credits to the dollar.
 - **The sample passages are real.** `data/verify_samples.py` checks every passage verbatim against its Project Gutenberg text. Put the plain-text books in `data/sources/` as `pg<id>.txt` (the ids are at the top of the script; the folder is git-ignored), then run `python3 -I data/verify_samples.py`. **You see** `TOTAL 138 MISSES 0`, and the 6 passages that two readers share on purpose.
-- **The SQL:** every query on [/how](https://annotated-year.netlify.app/how) is copied from [`netlify/lib/stats.ts`](netlify/lib/stats.ts) and [`netlify/functions/commons.mts`](netlify/functions/commons.mts).
+- **The SQL:** every query on [/how](https://annotated-year.netlify.app/how) is copied from [`netlify/lib/stats.ts`](netlify/lib/stats.ts), [`netlify/functions/commons.mts`](netlify/functions/commons.mts) and [`netlify/functions/neighbor.mts`](netlify/functions/neighbor.mts) (abridged).
 
 ### 4. Run it locally
 
