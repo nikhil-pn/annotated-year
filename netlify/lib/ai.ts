@@ -1,7 +1,6 @@
 // AI routing through Netlify AI Gateway. No API keys live in this repo: Netlify injects
 // ANTHROPIC_* and OPENROUTER_* at request time (credit-based plans, after one production deploy).
 import Anthropic from "@anthropic-ai/sdk";
-import { OpenRouter } from "@openrouter/sdk";
 import type { Receipt } from "../../src/shared/types";
 
 /** USD per 1M tokens, from https://api.netlify.com/api/v1/ai-gateway/providers/detailed (11 Dec 2026). */
@@ -33,9 +32,7 @@ export function mockMode(): boolean {
 }
 
 let anthropic: Anthropic | null = null;
-let openrouter: OpenRouter | null = null;
 const getAnthropic = () => (anthropic ??= new Anthropic());
-const getOpenRouter = () => (openrouter ??= new OpenRouter());
 
 export interface ToolCallResult<T> { data: T; receipt: Receipt }
 
@@ -79,25 +76,33 @@ export async function claudeTool<T>(opts: {
 export async function cheapJson<T>(opts: { desk: Receipt["desk"]; system: string; user: string; maxTokens: number }): Promise<ToolCallResult<T>> {
   const t0 = Date.now();
   try {
-    const res = await getOpenRouter().chat.send({
-      chatRequest: {
+    // Plain fetch to the gateway's OpenAI-compatible endpoint: the SDK's response schema check rejected
+    // some replies, and DeepSeek V4 can spend a small budget on reasoning and return empty content.
+    const base = (process.env.OPENROUTER_BASE_URL ?? "https://openrouter.ai/api/v1").replace(/\/$/, "");
+    const http = await fetch(`${base}/chat/completions`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${process.env.OPENROUTER_API_KEY}` },
+      body: JSON.stringify({
         model: MODELS.copy,
         messages: [
-          { role: "system", content: opts.system },
+          { role: "system", content: opts.system + "\nReply with one JSON object only, no prose." },
           { role: "user", content: opts.user },
         ],
-        maxTokens: opts.maxTokens,
+        max_tokens: opts.maxTokens * 2 + 1500,
         temperature: 0.2,
-        responseFormat: { type: "json_object" },
-      },
-    } as never);
-    // The SDK returns a ChatResponse (non-streaming request).
-    const r = res as unknown as { choices: { message: { content: unknown } }[]; usage?: { promptTokens?: number; completionTokens?: number } };
+        response_format: { type: "json_object" },
+        reasoning: { enabled: false, exclude: true },
+      }),
+    });
+    if (!http.ok) throw new Error(`gateway ${http.status}: ${(await http.text()).slice(0, 60)}`);
+    const r = (await http.json()) as { choices?: { finish_reason?: string; message?: { content?: unknown } }[]; usage?: { prompt_tokens?: number; completion_tokens?: number } };
     const content = r.choices?.[0]?.message?.content;
     const text = typeof content === "string" ? content : Array.isArray(content) ? content.map((c: { text?: string }) => c.text ?? "").join("") : "";
-    const data = parseJsonLoose<T>(text);
-    const inTok = r.usage?.promptTokens ?? 0;
-    const outTok = r.usage?.completionTokens ?? 0;
+    if (!text.trim()) throw new Error(`empty reply (finish: ${r.choices?.[0]?.finish_reason ?? "?"})`);
+    let data: T;
+    try { data = parseJsonLoose<T>(text); } catch { throw new Error(`not JSON (finish: ${r.choices?.[0]?.finish_reason ?? "?"}): ${text.slice(0, 40)}`); }
+    const inTok = r.usage?.prompt_tokens ?? 0;
+    const outTok = r.usage?.completion_tokens ?? 0;
     return {
       data,
       receipt: { desk: opts.desk, provider: "openrouter", model: MODELS.copy, inputTokens: inTok, outputTokens: outTok, credits: credits(MODELS.copy, inTok, outTok), ms: Date.now() - t0 },
