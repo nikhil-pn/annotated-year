@@ -34,8 +34,11 @@ export function StampSticker({ tilt = -12, size = 118, className }: { tilt?: num
         <circle cx="60" cy="60" r="52" fill={RED} />
         <circle cx="60" cy="60" r="47" fill="none" stroke={PAPER} strokeWidth="1.2" strokeDasharray="2 3" />
         <g className="stamp__spin">
-          <text fill={PAPER} fontFamily="Inter Variable, sans-serif" fontSize="9.6" fontWeight="650" letterSpacing="2.6">
-            <textPath href="#stamp-ring">PRINTED ON NETLIFY · VOL. 2026 · PRINTED ON NETLIFY · VOL. 2026 ·</textPath>
+          <text fill={PAPER} fontFamily="Inter Variable, sans-serif" fontSize="10.5" fontWeight="650">
+            {/* textLength = the ring's circumference (2π·41 ≈ 257.6), so the words meet exactly at the seam */}
+            <textPath href="#stamp-ring" textLength="256" lengthAdjust="spacing">
+              {"PRINTED\u00a0\u00a0ON\u00a0\u00a0NETLIFY\u00a0\u00a0·\u00a0\u00a0VOL.\u00a0\u00a02026\u00a0\u00a0·\u00a0\u00a0THE\u00a0\u00a0ANNOTATED\u00a0\u00a0YEAR\u00a0\u00a0·\u00a0\u00a0"}
+            </textPath>
           </text>
         </g>
         <circle cx="60" cy="60" r="27" fill={PAPER} />
