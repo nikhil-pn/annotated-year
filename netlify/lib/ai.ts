@@ -49,12 +49,16 @@ export async function claudeTool<T>(opts: {
   maxTokens: number;
 }): Promise<ToolCallResult<T>> {
   const t0 = Date.now();
+  // Sonnet 5.5 / Opus 5.5 reject forced tool_choice ("tool"/"any") with a 400: use "auto",
+  // name the tool in the system prompt, and give thinking room in max_tokens.
+  const forcedOk = !/sonnet-5-5|opus-5-5|fable-5-[12]/.test(opts.model);
   const msg = await getAnthropic().messages.create({
     model: opts.model,
-    max_tokens: opts.maxTokens,
-    system: opts.system,
+    max_tokens: forcedOk ? opts.maxTokens : opts.maxTokens + 8000,
+    system: forcedOk ? opts.system : `${opts.system}\n\nReply with exactly one call to the \`${opts.tool.name}\` tool and no other text.`,
     tools: [opts.tool as Anthropic.Tool],
-    tool_choice: { type: "tool", name: opts.tool.name },
+    tool_choice: forcedOk ? { type: "tool", name: opts.tool.name } : { type: "auto", disable_parallel_tool_use: true },
+    ...(forcedOk ? {} : { output_config: { effort: "low" as const } }),
     messages: [{ role: "user", content: opts.user }],
   });
   const block = msg.content.find((b) => b.type === "tool_use");
