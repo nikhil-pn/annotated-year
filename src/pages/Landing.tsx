@@ -3,42 +3,17 @@ import { Link } from "react-router-dom";
 import { getCommons, getEdition, getSamples, getStatus, type PressStatus } from "../api";
 import { Cover } from "../components/Cover";
 import { Ornament } from "../components/Ornament";
+import { BarsSticker, BookmarkSticker, NibSticker, PaletteSticker, StampSticker, TagSticker } from "../components/Stickers";
 import { fmtCredits, num } from "../lib/format";
 import { useDocumentTitle, useReveal } from "../lib/hooks";
 import type { CommonsData, Edition } from "../shared/types";
 import "../styles/landing.css";
 
-const today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-
 const DESKS = [
-  {
-    no: "01",
-    name: "Copy desk",
-    who: "DeepSeek V4 Flash",
-    via: "via Netlify AI Gateway",
-    what: "Tags every passage with three ideas from a fixed vocabulary of sixty-four. Tags are cached by passage hash, so no passage is ever paid for twice.",
-  },
-  {
-    no: "02",
-    name: "Statistics desk",
-    who: "Postgres",
-    via: "on Netlify Database",
-    what: "Your year by month, the idea you kept returning to, the month your reading turned. Every number in the issue comes from SQL, none from a model.",
-  },
-  {
-    no: "03",
-    name: "Editor-in-chief",
-    who: "Claude Sonnet 5.5",
-    via: "via Netlify AI Gateway",
-    what: "Reads your margins and writes the issue: a letter, chapters, a sentence of the year, a quiz. Every paragraph cites the passages behind it.",
-  },
-  {
-    no: "04",
-    name: "Art director",
-    who: "Same call",
-    via: "one brief, no image credits",
-    what: "Chooses the ink, the layout and the ornament. We draw the cover from your own ideas by month, so no two issues look alike.",
-  },
+  { name: "Copy desk", Icon: TagSticker, what: "DeepSeek tags every passage with three ideas", via: "AI Gateway" },
+  { name: "Statistics desk", Icon: BarsSticker, what: "Every number in your issue is a SQL query", via: "Netlify Database" },
+  { name: "Editor", Icon: NibSticker, what: "Claude Sonnet writes the issue, citing your passages", via: "AI Gateway" },
+  { name: "Art director", Icon: PaletteSticker, what: "Your own ideas, month by month, draw the cover", via: "No image credits" },
 ];
 
 export default function Landing() {
@@ -64,63 +39,29 @@ export default function Landing() {
   useReveal([editions.length, !!commons]);
 
   const featured = editions.find((e) => e.slug === "the-builder") ?? editions[0];
-  const editorCredits = featured?.receipts.filter((r) => r.desk === "editor").reduce((s, r) => s + r.credits, 0) ?? 0;
   const totalCredits = featured?.receipts.reduce((s, r) => s + r.credits, 0) ?? 0;
 
   return (
     <div className="landing">
-      <div className="page">
-        <div className="dateline label">
-          <span>{today}</span>
-          <span>The year-in-review issue</span>
-          <span>Free · No account · No tracking</span>
-        </div>
-      </div>
-
       <section className="hero page" aria-labelledby="hero-title">
         <div className="hero__copy">
-          <p className="label label--accent hero__kicker">Your 2026 in reading, set in type</p>
           <h1 id="hero-title" className="hero__title">
             Everyone wraps what they played. <em>We print what you underlined.</em>
           </h1>
-          <p className="hero__dek">
-            Give us your year of reading: a list of titles, a paste of notes, or the <span className="smallcaps">My Clippings</span> file from
-            your Kindle. A press room on Netlify sets it as a one-off magazine, with a cover drawn from your ideas, chapters annotated in your own
-            margins, and a quiz on what actually stuck.
-          </p>
+          <p className="hero__dek">Paste your reading or drop your Kindle file. A press room on Netlify sets it as a one-off magazine, with a cover drawn from your own ideas.</p>
           <div className="hero__ctas">
             <Link to="/make" className="btn btn--accent">
               Make my edition <span className="arrow" aria-hidden="true">→</span>
             </Link>
-            <Link to="/e/the-builder" className="textlink">
-              Or read a finished one
+            <Link to="/e/the-builder" className="btn btn--ghost">
+              Read a sample
             </Link>
           </div>
           {featured && (
-            <dl className="hero__proof">
-              <div>
-                <dt className="label">This issue</dt>
-                <dd>
-                  {featured.stats!.highlights} passages, {featured.body!.chapters.length} chapters
-                </dd>
-              </div>
-              <div>
-                <dt className="label">Printed in</dt>
-                <dd>{Math.round((new Date(featured.completedAt!).getTime() - new Date(featured.createdAt).getTime()) / 1000)} seconds</dd>
-              </div>
-              <div>
-                <dt className="label">Cost</dt>
-                <dd>
-                  {fmtCredits(totalCredits)} credits
-                  <span className="hero__proof-sub"> ({fmtCredits(editorCredits)} for the editor)</span>
-                </dd>
-              </div>
-            </dl>
-          )}
-          {status && (
-            <p className="hero__status label">
-              <span className={`status-dot${status.pressesOpen ? "" : " is-closed"}`} aria-hidden="true" />
-              {status.pressesOpen ? status.message : "The presses are resting. Samples are always open."}
+            <p className="hero__proof">
+              <span className={`status-dot${status && !status.pressesOpen ? " is-closed" : ""}`} aria-hidden="true" />
+              This issue: {featured.stats!.highlights} passages · printed in{" "}
+              {Math.round((new Date(featured.completedAt!).getTime() - new Date(featured.createdAt).getTime()) / 1000)} s · {fmtCredits(totalCredits)} credits
             </p>
           )}
         </div>
@@ -133,17 +74,14 @@ export default function Landing() {
           ) : (
             <div className="cover-skeleton" aria-hidden="true" />
           )}
-          <figcaption className="hero__caption">
-            <span className="label">On the cover</span> {featured ? `${featured.readerName}'s year. ` : ""}The woven ornament is drawn from the
-            ideas in their highlights, month by month. Yours will look different.
-          </figcaption>
+          <StampSticker className="hero__stamp" />
+          <BookmarkSticker className="hero__bookmark" />
         </figure>
       </section>
 
       <section className="samples page" aria-labelledby="samples-title">
         <header className="section-head" data-reveal>
-          <p className="label label--accent">Three readers, three issues</p>
-          <h2 id="samples-title">Open one in a click</h2>
+          <h2 id="samples-title">Three readers, three issues</h2>
         </header>
         <div className="samples__grid">
           {(editions.length ? editions : [null, null, null]).map((e, i) =>
@@ -155,9 +93,6 @@ export default function Landing() {
                 <div className="sample__meta">
                   <p className="label">{e.readerName}</p>
                   <p className="sample__title">{e.body!.title}</p>
-                  <p className="sample__sub">
-                    {e.stats!.highlights} {e.mode === "titles" ? "books and notes" : "passages"} · {modeLabel(e.mode)}
-                  </p>
                 </div>
               </Link>
             ) : (
@@ -171,23 +106,21 @@ export default function Landing() {
 
       <section className="desks page" aria-labelledby="desks-title">
         <header className="section-head" data-reveal>
-          <p className="label label--accent">How the press works</p>
           <h2 id="desks-title">Four desks, one Netlify site</h2>
         </header>
         <ol className="desks__row">
           {DESKS.map((d, i) => (
-            <li key={d.no} className="desk" data-reveal style={{ transitionDelay: `${i * 80}ms` }}>
-              <span className="desk__no">{d.no}</span>
-              <p className="label">{d.name}</p>
-              <p className="desk__who">{d.who}</p>
-              <p className="desk__via">{d.via}</p>
+            <li key={d.name} className="desk" data-reveal style={{ transitionDelay: `${i * 80}ms` }}>
+              <d.Icon size={58} />
+              <p className="desk__name">{d.name}</p>
               <p className="desk__what">{d.what}</p>
+              <p className="desk__via label">{d.via}</p>
             </li>
           ))}
         </ol>
         <p className="desks__more" data-reveal>
           <Link to="/how" className="textlink">
-            How it's made, with the SQL
+            See the SQL and the receipts
           </Link>
         </p>
       </section>
@@ -195,12 +128,7 @@ export default function Landing() {
       {featured && (
         <section className="specimens page" aria-labelledby="spec-title">
           <header className="section-head" data-reveal>
-            <p className="label label--accent">The signature</p>
-            <h2 id="spec-title">One year of ideas, four ways to draw it</h2>
-            <p className="section-head__dek">
-              The art director picks one of four ornaments and one of eight inks. The marks themselves are your data: each thread, ring, rule or
-              star is an idea you highlighted in a given month.
-            </p>
+            <h2 id="spec-title">Your ideas draw the cover</h2>
           </header>
           <div className="specimens__row">
             {(
@@ -230,7 +158,7 @@ export default function Landing() {
             <div>
               <p className="label label--accent">The Commons</p>
               <h2 id="commons-title">What everyone underlined this year</h2>
-              <p className="teaser__dek">Readers who opt in add their passages, anonymously, to a shared shelf. The counts are a SQL query away.</p>
+              <p className="teaser__dek">An anonymous shelf of every passage readers chose to share.</p>
               <Link to="/commons" className="btn btn--ghost">
                 Open the Commons <span className="arrow" aria-hidden="true">→</span>
               </Link>
@@ -266,8 +194,4 @@ export default function Landing() {
       )}
     </div>
   );
-}
-
-function modeLabel(m: Edition["mode"]) {
-  return m === "kindle" ? "from a Kindle file" : m === "paste" ? "from pasted notes" : "from a list of titles";
 }
