@@ -497,3 +497,12 @@ button {
 :is(h1, h2, h3, .wordmark, .cover__masthead, .covercard__mast) em {
   font-style: normal;
 }
+
+.site-nav .btn {
+  white-space: nowrap;
+}
+@media (max-width: 430px) {
+  .wordmark { font-size: 17px; gap: 0.35em; }
+  .wordmark__logo { width: 24px; height: 24px; }
+  .site-nav .btn { padding-inline: 14px; }
+}
