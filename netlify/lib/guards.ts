@@ -8,8 +8,17 @@ export const AI_MONTHLY_CREDITS = Number(process.env.AI_MONTHLY_CREDITS ?? 150);
 export const SONNET_EDITIONS_PER_DAY = Number(process.env.SONNET_EDITIONS_PER_DAY ?? 2);
 export const EDITIONS_PER_READER_PER_HOUR = Number(process.env.EDITIONS_PER_READER_PER_HOUR ?? 4);
 
+// Netlify's usage period starts on the 15th at 00:00 Pacific (08:00 UTC), so the AI budget follows that period,
+// not the calendar month: otherwise two "months" of AI spend could land in one Netlify period.
+export const AI_PERIOD_DAY = Math.min(28, Math.max(1, Number(process.env.AI_PERIOD_DAY ?? 15)));
+
 export async function monthSpend(): Promise<number> {
-  const [r] = await sql<{ c: string }>`SELECT COALESCE(sum(credits), 0)::text AS c FROM ai_calls WHERE created_at >= date_trunc('month', now())`;
+  const [r] = await sql<{ c: string }>`
+    SELECT COALESCE(sum(credits), 0)::text AS c FROM ai_calls
+    WHERE created_at >= (
+      SELECT (CASE WHEN now() AT TIME ZONE 'UTC' >= s THEN s ELSE s - interval '1 month' END) AT TIME ZONE 'UTC'
+      FROM (SELECT date_trunc('month', now() AT TIME ZONE 'UTC') + make_interval(days => ${AI_PERIOD_DAY - 1}::int, hours => 8) AS s) p
+    )`;
   return Number(r?.c ?? 0);
 }
 
