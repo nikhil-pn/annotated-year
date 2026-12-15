@@ -12,7 +12,7 @@ export default async (_req: Request, context: Context) => {
 
   const rows = await sql<any>`
     WITH me AS (
-      SELECT id, input_hash FROM editions WHERE slug = ${slug} AND stage = 'done'
+      SELECT id, input_hash, ip_hash FROM editions WHERE slug = ${slug} AND stage = 'done'
     ),
     my_hl AS (
       SELECT DISTINCT eh.passage_hash, eh.kind, p.book, p.ideas
@@ -26,6 +26,7 @@ export default async (_req: Request, context: Context) => {
       FROM editions
       WHERE in_commons AND stage = 'done' AND id <> (SELECT id FROM me)
         AND (input_hash IS NULL OR input_hash <> coalesce((SELECT input_hash FROM me), ''))
+        AND (ip_hash IS NULL OR ip_hash <> coalesce((SELECT ip_hash FROM me), '')) -- a stranger, not your own earlier edition
       ORDER BY completed_at DESC NULLS LAST
       LIMIT 400
     ),
