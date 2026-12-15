@@ -1,4 +1,5 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
+import { Logo } from "./Logo";
 
 export function SiteHeader() {
   const { pathname } = useLocation();
@@ -7,6 +8,7 @@ export function SiteHeader() {
     <header className="site-header">
       <div className="site-header__inner">
         <Link to="/" className="wordmark" aria-label="The Annotated Year, home">
+          <Logo className="wordmark__logo" />
           <span>
             The <em>Annotated</em> Year
           </span>
