@@ -9,7 +9,9 @@ const MAX_ITEMS = 400, MAX_ITEM_CHARS = 2000, MAX_PASTE = 30000;
 
 function slugify(name: string) {
   const base = name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) || "reader";
-  return `${base}-${crypto.randomUUID().replace(/-/g, "").slice(0, 10)}`;
+  // 64 random bits: a private link can't be guessed (attack suite R3).
+  const suffix = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, "0")).join("");
+  return `${base}-${suffix}`;
 }
 
 export default async (req: Request, context: Context) => {
@@ -50,15 +52,16 @@ export default async (req: Request, context: Context) => {
   }
 
   // Dedupe: the same input within a week gets the same edition back (saves credits on double-clicks and reloads).
+  // Only for the same reader (IP group): replaying someone else's input must not hand back their private link.
   const ih = inputHash({ mode, readerName, items, raw });
+  const ip = ipHash(context.ip || req.headers.get("x-nf-client-connection-ip") || "unknown");
   const [dupe] = await sql<{ slug: string }>`
-    SELECT slug FROM editions WHERE input_hash = ${ih} AND stage <> 'failed' AND created_at > now() - interval '7 days' ORDER BY created_at DESC LIMIT 1`;
+    SELECT slug FROM editions WHERE input_hash = ${ih} AND ip_hash = ${ip} AND stage <> 'failed' AND created_at > now() - interval '7 days' ORDER BY created_at DESC LIMIT 1`;
   if (dupe && !seed) return json({ slug: dupe.slug, reused: true });
 
   const status = await pressStatus();
   if (!status.pressesOpen && !seed) return fail(503, status.message);
 
-  const ip = ipHash(context.ip || req.headers.get("x-nf-client-connection-ip") || "unknown");
   if (!seed && (await readerEditionsLastHour(ip)) >= EDITIONS_PER_READER_PER_HOUR)
     return fail(429, "You've printed a few editions this hour. The presses need a breather: try again later.");
   if (!seed && (await siteEditionsLastHour()) >= SITE_EDITIONS_PER_HOUR)
