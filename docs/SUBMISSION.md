@@ -11,7 +11,7 @@ The owner submits. Fill the form at https://www.netlify.com/unwrapped/ before **
 | Netlify team slug | *(from `netlify teams:list --json`)* |
 | Primitive | AI Gateway **and** Netlify Database |
 | How it uses it (one line) | A background press routes each job to the cheapest fitting model through AI Gateway (DeepSeek tags passages, Claude Sonnet writes the edition, Haiku covers overflow) with per-call credit receipts, while Netlify Database caches tags across readers and computes every statistic, the month your reading turned and the cross-reader Commons in SQL. |
-| Code link (optional) | *(private repo; share on request)* |
+| Code link (optional) | https://github.com/nikhil-pn/annotated-year (public since 15 Dec 12:58 IST) |
 
 ## What judges should click
 1. Home → open **The Stoic** sample: the cover, chapters, sentence of the year, quiz, and the colophon receipts.
