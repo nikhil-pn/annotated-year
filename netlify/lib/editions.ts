@@ -10,7 +10,7 @@ export async function loadEdition(slug: string): Promise<Edition | null> {
   const done = e.stage === "done";
   const [highlights, receipts, best] = await Promise.all([
     done
-      ? sql<any>`SELECT eh.idx, p.text, p.book, p.author, to_char(eh.highlighted_on, 'YYYY-MM-DD') AS date, p.ideas, eh.kind, eh.note
+      ? sql<any>`SELECT eh.idx, p.text, p.book, COALESCE(eh.author, p.author) AS author, to_char(eh.highlighted_on, 'YYYY-MM-DD') AS date, p.ideas, eh.kind, eh.note
                  FROM edition_highlights eh JOIN passages p ON p.hash = eh.passage_hash
                  WHERE eh.edition_id = ${e.id} ORDER BY eh.idx`
       : Promise.resolve([]),

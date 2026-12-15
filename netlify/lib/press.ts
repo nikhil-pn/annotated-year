@@ -32,12 +32,14 @@ export async function insertHighlights(editionId: string, mode: string, items: H
     const text = isTitle ? book : normText(it.text).slice(0, 2000);
     if (!text) continue;
     const hash = isTitle ? "title:" + passageHash(book, author ?? "").slice(0, 40) : passageHash(text, book);
-    await sql`INSERT INTO passages (hash, text, book, author) VALUES (${hash}, ${text}, ${book}, ${author})
-              ON CONFLICT (hash) DO UPDATE SET author = COALESCE(passages.author, EXCLUDED.author)`;
+    // Titles hash the author, so that row is already per (book, author). A passage row is shared by everyone
+    // who underlined it, so the reader's author is kept on their own highlight, never on the shared row.
+    await sql`INSERT INTO passages (hash, text, book, author) VALUES (${hash}, ${text}, ${book}, ${isTitle ? author : null})
+              ON CONFLICT (hash) DO NOTHING`;
     const date = it.date && /^\d{4}-\d{2}-\d{2}$/.test(it.date) ? it.date : null;
     const note = isTitle ? (it.text ? normText(it.text).slice(0, 600) : null) : null;
-    await sql`INSERT INTO edition_highlights (edition_id, idx, passage_hash, kind, note, highlighted_on)
-              VALUES (${editionId}, ${idx}, ${hash}, ${isTitle ? "title" : "highlight"}, ${note}, ${date})`;
+    await sql`INSERT INTO edition_highlights (edition_id, idx, passage_hash, kind, note, highlighted_on, author)
+              VALUES (${editionId}, ${idx}, ${hash}, ${isTitle ? "title" : "highlight"}, ${note}, ${date}, ${author})`;
     idx++;
   }
   return idx;
@@ -90,7 +92,7 @@ async function copyDesk(editionId: string): Promise<{ tagged: number; cacheHits:
       const ideas = (got?.ideas ?? []).map((s) => String(s).toLowerCase().trim()).filter((s) => IDEA_SET.has(s)).slice(0, 3);
       const final = ideas.length ? ideas : ["learning"];
       await sql`UPDATE passages SET ideas = ${final}::text[], tone = ${got?.tone ? String(got.tone).slice(0, 24) : null},
-                  author = COALESCE(author, ${got?.author ? String(got.author).slice(0, 120) : null}),
+                  author = CASE WHEN hash LIKE 'title:%' THEN COALESCE(author, ${got?.author ? String(got.author).slice(0, 120) : null}) ELSE author END,
                   gist = COALESCE(gist, ${got?.gist ? String(got.gist).slice(0, 300) : null}),
                   tagged_by = ${ideas.length ? receipt.model : "fallback"}, tagged_at = now()
                 WHERE hash = ${batch[i].hash}`;
@@ -143,7 +145,7 @@ export async function runPress(editionId: string): Promise<void> {
           const book = normText(t.book).slice(0, 200);
           const hash = "title:" + passageHash(book, t.author ?? "").slice(0, 40);
           await sql`INSERT INTO passages (hash, text, book, author) VALUES (${hash}, ${book}, ${book}, ${t.author ?? null}) ON CONFLICT (hash) DO NOTHING`;
-          await sql`INSERT INTO edition_highlights (edition_id, idx, passage_hash, kind, note, highlighted_on) VALUES (${editionId}, ${n}, ${hash}, 'title', null, ${t.date && /^\d{4}-\d{2}-\d{2}$/.test(t.date) ? t.date : null})`;
+          await sql`INSERT INTO edition_highlights (edition_id, idx, passage_hash, kind, note, highlighted_on, author) VALUES (${editionId}, ${n}, ${hash}, 'title', null, ${t.date && /^\d{4}-\d{2}-\d{2}$/.test(t.date) ? t.date : null}, ${t.author ? normText(t.author).slice(0, 120) : null})`;
           n++;
         }
       }
@@ -161,7 +163,7 @@ export async function runPress(editionId: string): Promise<void> {
 
     // 4. Editor-in-chief: one frontier call writes the edition and the design brief.
     const highlights = await sql<{ idx: number; text: string; book: string; author: string | null; kind: string; note: string | null; date: string | null; ideas: string[] | null; gist: string | null }>`
-      SELECT eh.idx, p.text, p.book, p.author, eh.kind, eh.note, to_char(eh.highlighted_on, 'YYYY-MM-DD') AS date, p.ideas, p.gist
+      SELECT eh.idx, p.text, p.book, COALESCE(eh.author, p.author) AS author, eh.kind, eh.note, to_char(eh.highlighted_on, 'YYYY-MM-DD') AS date, p.ideas, p.gist
       FROM edition_highlights eh JOIN passages p ON p.hash = eh.passage_hash
       WHERE eh.edition_id = ${editionId} ORDER BY eh.idx`;
     const model = ed.is_sample ? MODELS.editor : (ed.editor_model ?? (await pickEditorModel()));

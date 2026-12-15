@@ -65,7 +65,7 @@ export async function computeStats(editionId: string, cacheHits: number): Promis
     SELECT month, idea FROM ranked WHERE rk = 1 ORDER BY month`;
 
   const [topBook] = await sql<{ book: string; author: string | null; count: number }>`
-    SELECT min(p.book) AS book, min(p.author) AS author, count(*)::int AS count
+    SELECT min(p.book) AS book, min(COALESCE(eh.author, p.author)) AS author, count(*)::int AS count
     FROM edition_highlights eh JOIN passages p ON p.hash = eh.passage_hash
     WHERE eh.edition_id = ${editionId}
     GROUP BY lower(p.book) ORDER BY count DESC, book LIMIT 1`;
