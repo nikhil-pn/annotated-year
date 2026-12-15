@@ -44,6 +44,9 @@
     max-width: none;
     break-after: page;
   }
+  .print-only {
+    display: block !important;
+  }
   .edition__cover-inner {
     max-width: none;
     width: 210mm;

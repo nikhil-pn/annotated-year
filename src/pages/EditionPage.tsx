@@ -1,8 +1,9 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { Link, Navigate, useParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 import { ApiError, getEdition } from "../api";
 import { Colophon } from "../components/Colophon";
 import { Cover, issueNumber } from "../components/Cover";
+import { EditionBook } from "../components/EditionBook";
 import { Quiz, truncate } from "../components/Quiz";
 import { YearInNumbers } from "../components/YearInNumbers";
 import { cap, fmtDate, modelLabel, noWidow, roman, smart } from "../lib/format";
@@ -141,6 +142,18 @@ function Actions({ e }: { e: Edition }) {
 export default function EditionPage() {
   const { slug = "" } = useParams();
   const { data: e, error, loading } = useAsync(() => getEdition(slug), slug);
+  const fresh = Boolean((useLocation().state as { fresh?: boolean } | null)?.fresh);
+  // The book opens itself right after printing, and once per session for anyone else.
+  const [autoPlay] = useState(() => {
+    try {
+      const key = `annotated-year:opened:${slug}`;
+      const seen = sessionStorage.getItem(key);
+      sessionStorage.setItem(key, "1");
+      return fresh || !seen;
+    } catch {
+      return true;
+    }
+  });
   useDocumentTitle(e?.body ? `${e.body.title} · ${e.readerName} · The Annotated Year` : "The Annotated Year");
   useReveal([e?.slug]);
 
@@ -195,8 +208,11 @@ export default function EditionPage() {
   return (
     <article className="edition" style={paletteVars(b.design.palette)}>
       <section className="edition__cover" aria-label="Cover">
-        <div className="edition__cover-inner">
-          <Cover edition={e} animate headingLevel="h1" />
+        <div className="edition__book no-print">
+          <EditionBook e={e} autoPlay={autoPlay} />
+        </div>
+        <div className="edition__cover-inner print-only">
+          <Cover edition={e} headingLevel="p" />
         </div>
         <aside className="edition__cover-side no-print">
           <p className="label label--accent">{e.isSample ? "A sample edition" : "Your edition"}</p>
