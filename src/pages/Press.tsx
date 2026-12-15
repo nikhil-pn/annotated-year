@@ -47,7 +47,7 @@ export default function Press() {
         misses = 0;
         setE(ed);
         if (ed.stage === "done") {
-          timer = window.setTimeout(() => navigate(`/e/${slug}`, { replace: true }), 1400);
+          timer = window.setTimeout(() => navigate(`/e/${slug}`, { replace: true, state: { fresh: true } }), 1400);
           return;
         }
         if (ed.stage === "failed") return;
