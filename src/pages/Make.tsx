@@ -1,56 +1,53 @@
 import { useEffect, useId, useRef, useState, type DragEvent, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ApiError, createEdition, getStatus, type PressStatus } from "../api";
-import { MONTHS } from "../lib/format";
+import { InkSticker, PencilSticker } from "../components/Stickers";
 import { useDocumentTitle } from "../lib/hooks";
 import { parseClippings, type KindleResult } from "../lib/kindle";
 import type { CreateEditionRequest, HighlightIn, InputMode } from "../shared/types";
 import "../styles/make.css";
 
-interface TitleRow {
-  title: string;
-  stuck: string;
-  month: string; // "" or "1".."12"
-}
+// One box takes everything: a list of titles, a paste of notes, or a dropped My Clippings.txt.
+// The page works out which it is, so a reader never has to pick a mode.
 
-const blankRow = (): TitleRow => ({ title: "", stuck: "", month: "" });
-
-const EXAMPLE_TITLES: TitleRow[] = [
-  { title: "Four Thousand Weeks, Oliver Burkeman", stuck: "You will never get on top of everything, and that is a relief.", month: "1" },
-  { title: "The Creative Act, Rick Rubin", stuck: "Make the thing for yourself first.", month: "3" },
-  { title: "Middlemarch, George Eliot", stuck: "Unhistoric acts.", month: "6" },
-  { title: "Walden, Henry David Thoreau", stuck: "The cost of a thing is the life you trade for it.", month: "8" },
-  { title: "Meditations, Marcus Aurelius", stuck: "", month: "11" },
-];
-
-const EXAMPLE_PASTE = `Things I underlined in 2026
+const EXAMPLES: { id: string; label: string; text: string }[] = [
+  {
+    id: "list",
+    label: "A reading list",
+    text: `Four Thousand Weeks, Oliver Burkeman
+The Creative Act, Rick Rubin
+Middlemarch, George Eliot
+Walden, Henry David Thoreau
+Meditations, Marcus Aurelius
+Thinking, Fast and Slow, Daniel Kahneman`,
+  },
+  {
+    id: "notes",
+    label: "Messy notes",
+    text: `Things I underlined in 2026
 
 Jan - Four Thousand Weeks: "the day will never arrive when you finally have everything under control"
 Feb, reading Seneca on the train. "While we are postponing, life speeds by."
 March: Middlemarch, finally. "What do we live for, if it is not to make life less difficult to each other?"
 - Thoreau (summer): simplicity, simplicity, simplicity!
 note to self: read less news, more books. Oct.
-Dec: "very little is needed to make a happy life" (Marcus Aurelius)`;
-
-const TABS: { id: InputMode; label: string; hint: string }[] = [
-  { id: "titles", label: "Just titles", hint: "30 seconds, no files" },
-  { id: "paste", label: "Paste anything", hint: "notes, highlights, a messy list" },
-  { id: "kindle", label: "Kindle file", hint: "My Clippings.txt" },
+Dec: "very little is needed to make a happy life" (Marcus Aurelius)`,
+  },
 ];
 
-const DRAFT_KEY = "annotated-year:draft";
+const DRAFT_KEY = "annotated-year:draft2";
 
 export default function Make() {
   useDocumentTitle("Make my edition · The Annotated Year");
   const navigate = useNavigate();
   const ids = useId();
   const draft = useRef(readDraft()).current;
+  const area = useRef<HTMLTextAreaElement>(null);
+  const typing = useRef<number | null>(null);
 
-  const [mode, setMode] = useState<InputMode>(draft?.mode ?? "titles");
-  const [rows, setRows] = useState<TitleRow[]>(draft?.rows ?? [blankRow(), blankRow(), blankRow()]);
-  const [paste, setPaste] = useState(draft?.paste ?? "");
+  const [text, setText] = useState(draft?.text ?? "");
   const [kindle, setKindle] = useState<(KindleResult & { file: string }) | null>(null);
-  const [kindleError, setKindleError] = useState("");
+  const [fileError, setFileError] = useState("");
   const [dragging, setDragging] = useState(false);
   const [name, setName] = useState(draft?.name ?? "");
   const [commons, setCommons] = useState(draft?.commons ?? true);
@@ -61,57 +58,95 @@ export default function Make() {
 
   useEffect(() => {
     getStatus().then(setStatus, () => setStatus(null));
+    return () => {
+      if (typing.current) cancelAnimationFrame(typing.current);
+    };
   }, []);
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ mode, rows, paste, name, commons }));
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ text, name, commons }));
     } catch {
       /* private mode */
     }
-  }, [mode, rows, paste, name, commons]);
+  }, [text, name, commons]);
 
-  const titleItems: HighlightIn[] = rows
-    .filter((r) => r.title.trim())
-    .map((r) => {
-      const { book, author } = splitAuthor(r.title.trim());
-      return { book, author, text: r.stuck.trim(), date: r.month ? `2026-${r.month.padStart(2, "0")}-01` : undefined };
-    });
-  const pasteLines = paste.split(/\n+/).map((l) => l.trim()).filter((l) => l.length > 2).length;
-  const count = mode === "titles" ? titleItems.length : mode === "paste" ? pasteLines : kindle?.items.length ?? 0;
+  // Drop a file anywhere on the page, not just on a target.
+  useEffect(() => {
+    const over = (e: globalThis.DragEvent) => {
+      if (e.dataTransfer?.types.includes("Files")) {
+        e.preventDefault();
+        setDragging(true);
+      }
+    };
+    const leave = (e: globalThis.DragEvent) => {
+      if (!e.relatedTarget) setDragging(false);
+    };
+    const drop = (e: globalThis.DragEvent) => {
+      if (!e.dataTransfer?.files?.length) return;
+      e.preventDefault();
+      setDragging(false);
+      void readFile(e.dataTransfer.files[0]);
+    };
+    window.addEventListener("dragover", over);
+    window.addEventListener("dragleave", leave);
+    window.addEventListener("drop", drop);
+    return () => {
+      window.removeEventListener("dragover", over);
+      window.removeEventListener("dragleave", leave);
+      window.removeEventListener("drop", drop);
+    };
+  }, []);
+
+  const lines = text
+    .split(/\n+/)
+    .map((l) => l.trim())
+    .filter((l) => l.length > 2);
+  const mode: InputMode = kindle ? "kindle" : looksLikeTitles(lines) ? "titles" : "paste";
+  const count = kindle ? kindle.items.length : lines.length;
   const valid = count >= 3;
   const closed = status ? !status.pressesOpen : false;
 
-  function updateRow(i: number, patch: Partial<TitleRow>) {
-    setRows((rs) => {
-      const next = rs.map((r, j) => (j === i ? { ...r, ...patch } : r));
-      // a fresh empty row appears as soon as the last one is used
-      if (i === next.length - 1 && next[i].title.trim() && next.length < 40) next.push(blankRow());
-      return next;
-    });
-  }
-
   async function readFile(file: File) {
-    setKindleError("");
+    setFileError("");
     if (file.size > 25 * 1024 * 1024) {
-      setKindleError("That file is larger than 25 MB. Is it really My Clippings.txt?");
+      setFileError("That file is larger than 25 MB. Is it really My Clippings.txt?");
       return;
     }
-    const text = await file.text();
-    const res = parseClippings(text);
-    if (!res.entries) {
-      setKindle(null);
-      setKindleError("We could not find any clippings in that file. It should be the My Clippings.txt from your Kindle's documents folder.");
+    const raw = await file.text();
+    const res = parseClippings(raw);
+    if (res.entries) {
+      setKindle({ ...res, file: file.name });
       return;
     }
-    setKindle({ ...res, file: file.name });
+    // Not a Kindle file: treat it as notes.
+    setKindle(null);
+    if (raw.trim().length > 10) setText(raw.slice(0, 60000));
+    else setFileError("That file looks empty. Try My Clippings.txt from your Kindle's documents folder.");
   }
 
-  function onDrop(ev: DragEvent) {
-    ev.preventDefault();
-    setDragging(false);
-    const f = ev.dataTransfer.files?.[0];
-    if (f) void readFile(f);
+  function typeIn(sample: string) {
+    // Type the example in quickly, so it feels written rather than pasted.
+    if (typing.current) cancelAnimationFrame(typing.current);
+    setKindle(null);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      setText(sample);
+      return;
+    }
+    const start = performance.now();
+    const ms = 900;
+    const step = (t: number) => {
+      const k = Math.min(1, (t - start) / ms);
+      const eased = 1 - Math.pow(1 - k, 2);
+      setText(sample.slice(0, Math.round(sample.length * eased)));
+      if (k < 1) typing.current = requestAnimationFrame(step);
+      else {
+        typing.current = null;
+        area.current?.focus();
+      }
+    };
+    typing.current = requestAnimationFrame(step);
   }
 
   async function submit(ev: FormEvent) {
@@ -123,7 +158,7 @@ export default function Make() {
       mode,
       readerName: name.trim() || "A Reader",
       inCommons: commons,
-      ...(mode === "paste" ? { text: paste } : { items: mode === "titles" ? titleItems : kindle!.items.slice(0, 2000) }),
+      ...(mode === "paste" ? { text } : { items: mode === "titles" ? titleItems(lines) : kindle!.items.slice(0, 2000) }),
     };
     setBusy(true);
     try {
@@ -138,241 +173,152 @@ export default function Make() {
     }
   }
 
+  const hint = kindle
+    ? `${kindle.items.length} highlights from 2026 · ${kindle.books} books`
+    : count === 0
+      ? "Three lines is enough"
+      : mode === "titles"
+        ? `${count} ${count === 1 ? "book" : "books"}`
+        : `${count} ${count === 1 ? "line" : "lines"} of notes`;
+
   return (
-    <div className="make page">
+    <div className={`make page${dragging ? " is-dragging" : ""}`}>
       <header className="make__head">
-        <p className="label label--accent">Make my edition</p>
         <h1 className="make__title">
-          Bring your year. <em>We'll set the type.</em>
+          Bring your year. <em>We set the type.</em>
         </h1>
-        <p className="make__dek">Three ways in, cheapest first. Anything with three or more books or passages will make an issue.</p>
+        <p className="make__dek">Paste the books you read or the lines you underlined, or drop your Kindle's My Clippings.txt.</p>
+        <PencilSticker className="make__sticker" size={110} />
       </header>
 
-      <form className="make__form" onSubmit={submit} noValidate>
-        <div className="tabs" role="tablist" aria-label="How would you like to bring your reading?">
-          {TABS.map((t, i) => (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              id={`${ids}-tab-${t.id}`}
-              aria-selected={mode === t.id}
-              aria-controls={`${ids}-panel`}
-              tabIndex={mode === t.id ? 0 : -1}
-              className="tab"
-              onClick={() => setMode(t.id)}
-              onKeyDown={(e) => {
-                if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-                  const n = TABS[(i + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length];
-                  setMode(n.id);
-                  document.getElementById(`${ids}-tab-${n.id}`)?.focus();
-                }
-              }}
-            >
-              <span className="tab__no">0{i + 1}</span>
-              <span className="tab__label">{t.label}</span>
-              <span className="tab__hint">{t.hint}</span>
-            </button>
-          ))}
-        </div>
-
-        <div className="panel" role="tabpanel" id={`${ids}-panel`} aria-labelledby={`${ids}-tab-${mode}`}>
-          {mode === "titles" && (
-            <div className="titles">
-              <div className="titles__head label" aria-hidden="true">
-                <span />
-                <span>Book, essay or article</span>
-                <span>What stuck (optional)</span>
-                <span>Month</span>
+      <form className="composer" onSubmit={submit} noValidate>
+        <div className={`composer__sheet${kindle ? " has-file" : ""}${count >= 3 ? " is-ready" : ""}`} onDragOver={(e: DragEvent) => e.preventDefault()}>
+          {kindle ? (
+            <div className="kfile" aria-live="polite">
+              <InkSticker size={78} tilt={-8} />
+              <div className="kfile__body">
+                <p className="kfile__name">{kindle.file}</p>
+                <p className="kfile__count">
+                  <strong>{kindle.items.length}</strong> highlights from 2026, across {kindle.books} books
+                </p>
+                {kindle.items[0] && <q className="kfile__quote">{clip(kindle.items[0].text, 140)}</q>}
+                <p className="kfile__note">Read in your browser. Only the highlights leave it.</p>
               </div>
-              {rows.map((r, i) => (
-                <div className="titles__row" key={i}>
-                  <span className="titles__n" aria-hidden="true">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <label className="sr-only" htmlFor={`${ids}-t${i}`}>
-                    Title {i + 1}
-                  </label>
-                  <input
-                    id={`${ids}-t${i}`}
-                    className="field"
-                    value={r.title}
-                    placeholder={i === 0 ? "Walden, Henry David Thoreau" : i === 1 ? "Middlemarch" : "Another title"}
-                    onChange={(e) => updateRow(i, { title: e.target.value })}
-                    autoComplete="off"
-                  />
-                  <label className="sr-only" htmlFor={`${ids}-s${i}`}>
-                    What stuck from title {i + 1}
-                  </label>
-                  <input
-                    id={`${ids}-s${i}`}
-                    className="field field--italic"
-                    value={r.stuck}
-                    placeholder={i === 0 ? "Simplify, simplify." : ""}
-                    onChange={(e) => updateRow(i, { stuck: e.target.value })}
-                    autoComplete="off"
-                  />
-                  <label className="sr-only" htmlFor={`${ids}-m${i}`}>
-                    Month you read title {i + 1}
-                  </label>
-                  <select id={`${ids}-m${i}`} className="field field--select" value={r.month} onChange={(e) => updateRow(i, { month: e.target.value })}>
-                    <option value="">—</option>
-                    {MONTHS.map((m, k) => (
-                      <option key={m} value={String(k + 1)}>
-                        {m.slice(0, 3)}
-                      </option>
-                    ))}
-                  </select>
-                  {rows.length > 3 && (
-                    <button type="button" className="titles__x" aria-label={`Remove row ${i + 1}`} onClick={() => setRows((rs) => rs.filter((_, j) => j !== i))}>
-                      ×
-                    </button>
-                  )}
-                </div>
-              ))}
-              <div className="panel__foot">
-                <button type="button" className="textlink linkbtn" onClick={() => setRows([...EXAMPLE_TITLES, blankRow()])}>
-                  Fill with an example
-                </button>
-                <span className="label">Tip: write the title and author separated by a comma.</span>
-              </div>
+              <button type="button" className="chip" onClick={() => setKindle(null)}>
+                Remove
+              </button>
             </div>
-          )}
-
-          {mode === "paste" && (
-            <div className="paste">
-              <label htmlFor={`${ids}-paste`} className="label">
-                Paste highlights, notes, a reading list, anything
+          ) : (
+            <>
+              <label htmlFor={`${ids}-text`} className="sr-only">
+                Your year of reading
               </label>
               <textarea
-                id={`${ids}-paste`}
-                className="field field--area"
-                value={paste}
-                onChange={(e) => setPaste(e.target.value)}
-                placeholder={"Jan, Four Thousand Weeks: “the day will never arrive when you finally have everything under control”\nMarch — Middlemarch, finally…"}
-                rows={12}
+                ref={area}
+                id={`${ids}-text`}
+                className="composer__area"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder={"Walden, Henry David Thoreau\nMiddlemarch, George Eliot\nMarch: “What do we live for, if not to make life less difficult to each other?”"}
+                rows={8}
                 maxLength={60000}
+                spellCheck={false}
               />
-              <div className="panel__foot">
-                <button type="button" className="textlink linkbtn" onClick={() => setPaste(EXAMPLE_PASTE)}>
-                  Fill with an example
-                </button>
-                <span className="label">
-                  {pasteLines} lines · the sorting desk turns loose text into rows
-                </span>
+            </>
+          )}
+          <div className="composer__bar">
+            {!kindle && (
+              <div className="composer__chips">
+                {EXAMPLES.map((ex) => (
+                  <button key={ex.id} type="button" className="chip" onClick={() => typeIn(ex.text)}>
+                    {ex.label}
+                  </button>
+                ))}
+                <label className="chip chip--file">
+                  <input type="file" accept=".txt,text/plain" className="sr-only" onChange={(e) => e.target.files?.[0] && readFile(e.target.files[0])} />
+                  Kindle file
+                </label>
               </div>
-            </div>
-          )}
-
-          {mode === "kindle" && (
-            <div className="kindle">
-              <label
-                className={`drop${dragging ? " is-over" : ""}${kindle ? " has-file" : ""}`}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setDragging(true);
-                }}
-                onDragLeave={() => setDragging(false)}
-                onDrop={onDrop}
-              >
-                <input type="file" accept=".txt,text/plain" className="sr-only" onChange={(e) => e.target.files?.[0] && readFile(e.target.files[0])} />
-                <span className="drop__title">{kindle ? kindle.file : "Drop My Clippings.txt here"}</span>
-                <span className="drop__sub">
-                  {kindle ? "Read in your browser. Choose another file to replace it." : "or click to choose it. Plug in your Kindle and look in the documents folder."}
-                </span>
-              </label>
-              {kindleError && (
-                <p className="form-error" role="alert">
-                  {kindleError}
-                </p>
-              )}
-              {kindle && (
-                <div className="kindle__summary" aria-live="polite">
-                  <p className="kindle__count">
-                    <strong>{kindle.items.length}</strong> highlights from 2026, across {kindle.books} books
-                  </p>
-                  <p className="label">
-                    {kindle.entries} clippings read · {kindle.otherYears} from other years left out · {kindle.bookmarks} bookmarks skipped · {kindle.duplicates} duplicates merged
-                  </p>
-                  <ul className="kindle__preview">
-                    {kindle.items.slice(0, 3).map((h, i) => (
-                      <li key={i}>
-                        <q>{h.text.length > 160 ? h.text.slice(0, 157) + "…" : h.text}</q> <em>{h.book}</em>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              <p className="panel__note">Only the highlight text, book, author and date leave your browser. Your Kindle's other files never do.</p>
-            </div>
-          )}
-        </div>
-
-        <div className="make__aside">
-          <div className="pen">
-            <label htmlFor={`${ids}-name`} className="label">
-              Pen name for the cover
-            </label>
-            <input
-              id={`${ids}-name`}
-              className="field field--name"
-              value={name}
-              maxLength={40}
-              placeholder="A Reader"
-              onChange={(e) => setName(e.target.value)}
-              autoComplete="nickname"
-            />
+            )}
+            <span className={`composer__count${count >= 3 ? " is-ready" : ""}`} key={count >= 3 ? "ok" : "no"} aria-live="polite">
+              {count >= 3 && <span className="tick" aria-hidden="true" />}
+              {hint}
+            </span>
           </div>
-          <label className="check">
+          <div className="composer__drop" aria-hidden="true">
+            <span>Drop it. We'll read it in your browser.</span>
+          </div>
+        </div>
+        {fileError && (
+          <p className="form-error" role="alert">
+            {fileError}
+          </p>
+        )}
+
+        <div className="composer__foot">
+          <label className="pen">
+            <span className="sr-only">Name on the cover</span>
+            <input className="pen__field" value={name} maxLength={40} placeholder="Name on the cover" onChange={(e) => setName(e.target.value)} autoComplete="nickname" />
+          </label>
+          <label className="switch" title="Share your passages, anonymously, on the Commons shelf">
             <input type="checkbox" checked={commons} onChange={(e) => setCommons(e.target.checked)} />
+            <span className="switch__track" aria-hidden="true" />
             <span>
-              Add my passages to <Link to="/commons">the Commons</Link> (anonymous)
+              Add to the <Link to="/commons">Commons</Link>
             </span>
           </label>
-          <p className="privacy">We store your highlights to print your edition. No account, no tracking.</p>
-
-          {status && (
-            <p className={`press-status${closed ? " is-closed" : ""}`}>
-              <span className="status-dot" aria-hidden="true" />
-              <span>
-                {closed ? status.message || "The presses are closed for tonight." : status.message}
-                {!closed && typeof status.sonnetLeftToday === "number" && (
-                  <span className="press-status__sub">
-                    {status.sonnetLeftToday > 0 ? `${status.sonnetLeftToday} full editions left today, then pocket editions` : "Full editions are sold out today: yours will be a pocket edition"}
-                  </span>
-                )}
+          <button type="submit" className={`btn btn--accent composer__go${busy ? " is-busy" : ""}`} disabled={busy || closed} aria-disabled={!valid}>
+            {busy ? "Sending to the press" : "Print my edition"}
+            {!busy && (
+              <span className="arrow" aria-hidden="true">
+                →
               </span>
-            </p>
-          )}
-
-          {error && (
-            <p className="form-error" role="alert">
-              {error}
-            </p>
-          )}
-          {touched && !valid && (
-            <p className="form-error" role="alert">
-              {mode === "kindle" ? "Choose your My Clippings.txt with at least three 2026 highlights." : "Add at least three books or passages."}
-            </p>
-          )}
-
-          <button type="submit" className="btn btn--accent make__submit" disabled={busy || closed} aria-disabled={!valid}>
-            {busy ? "Sending to the press…" : "Print my edition"} {!busy && <span className="arrow" aria-hidden="true">→</span>}
+            )}
           </button>
-          <p className="make__count label">
-            {count} {count === 1 ? "item" : "items"} ready{count < 3 ? ` · ${3 - count} more to go` : ""}
-          </p>
-          {closed && (
-            <p>
-              <Link to="/e/the-builder" className="textlink">
-                Read a sample while you wait
-              </Link>
-            </p>
-          )}
         </div>
+
+        {error && (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        )}
+        {touched && !valid && (
+          <p className="form-error" role="alert">
+            Add at least three books or lines.
+          </p>
+        )}
+
+        {status && (
+          <p className={`press-line${closed ? " is-closed" : ""}`}>
+            <span className="status-dot" aria-hidden="true" />
+            {closed
+              ? status.message || "The presses are closed for tonight."
+              : typeof status.sonnetLeftToday === "number" && status.sonnetLeftToday > 0
+                ? `Claude Sonnet is editing today · ${status.sonnetLeftToday} full ${status.sonnetLeftToday === 1 ? "edition" : "editions"} left`
+                : "Pocket editions today, edited by Claude Haiku"}
+            {closed && (
+              <Link to="/e/the-builder" className="press-line__link">
+                Read a sample
+              </Link>
+            )}
+          </p>
+        )}
       </form>
     </div>
   );
+}
+
+/** A plain list of titles: short lines with no quotes and no "Month:" notes. */
+function looksLikeTitles(lines: string[]): boolean {
+  if (lines.length === 0) return true;
+  return lines.every((l) => l.length <= 90 && !/[“”"«»]/.test(l) && !/^[A-Za-z]{3,9}\s*[:\-–—]/.test(l) && !/^[-*•]/.test(l));
+}
+
+function titleItems(lines: string[]): HighlightIn[] {
+  return lines.slice(0, 200).map((l) => {
+    const { book, author } = splitAuthor(l);
+    return { book, author, text: "" };
+  });
 }
 
 function splitAuthor(s: string): { book: string; author?: string } {
@@ -382,7 +328,11 @@ function splitAuthor(s: string): { book: string; author?: string } {
   return { book: s };
 }
 
-function readDraft(): { mode: InputMode; rows: TitleRow[]; paste: string; name: string; commons: boolean } | null {
+function clip(s: string, n: number) {
+  return s.length > n ? s.slice(0, n - 1) + "…" : s;
+}
+
+function readDraft(): { text: string; name: string; commons: boolean } | null {
   try {
     const raw = sessionStorage.getItem(DRAFT_KEY);
     return raw ? JSON.parse(raw) : null;
